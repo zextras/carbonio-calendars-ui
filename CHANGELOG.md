@@ -1,3 +1,14 @@
+## <small>1.49.1 (2026-12-01)</small>
+
+* fix: custom repeat modal crashed the editor board with "Invalid time value" ([b2b28d6](https://github.com/zextras/carbonio-calendars-ui/commit/b2b28d6))
+* chore(deps): update dependency @semantic-release/github to v12.0.11 (#932) ([8314350](https://github.com/zextras/carbonio-calendars-ui/commit/8314350)), closes [#932](https://github.com/zextras/carbonio-calendars-ui/issues/932)
+* chore(deps): update dependency @types/react to v18.3.32 (#934) ([db2ecd9](https://github.com/zextras/carbonio-calendars-ui/commit/db2ecd9)), closes [#934](https://github.com/zextras/carbonio-calendars-ui/issues/934)
+
+## 1.49.0 (2026-11-30)
+
+* feat(CO-4887): add print action to the summary view and the displayer (#936) ([d44a38e](https://github.com/zextras/carbonio-calendars-ui/commit/d44a38e)), closes [#936](https://github.com/zextras/carbonio-calendars-ui/issues/936)
+* chore(deps): lock file maintenance (#939) ([2041282](https://github.com/zextras/carbonio-calendars-ui/commit/2041282)), closes [#939](https://github.com/zextras/carbonio-calendars-ui/issues/939)
+
 ## <small>1.48.1 (2026-11-27)</small>
 
 * fix: reset permissions dirty state after save and discard ([72ad1e7](https://github.com/zextras/carbonio-calendars-ui/commit/72ad1e7))
