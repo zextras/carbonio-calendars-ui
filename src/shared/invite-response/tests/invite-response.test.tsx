@@ -55,6 +55,7 @@ import {
 	singleGetMsgResponse
 } from 'test/mocks/network/msw/handle-get-invite';
 import { handleModifyAppointmentRequest } from 'test/mocks/network/msw/handle-modify-appointment';
+import { InviteResponseArguments } from 'types/integrations';
 
 const roots = generateRoots();
 const folder = mockedData.calendars.defaultCalendar;
@@ -68,6 +69,16 @@ const setupFoldersStore = (): void => {
 			[folder2.id]: folder2
 		}
 	}));
+};
+
+// the default message has no appointment id, so the appointment is never fetched
+const buildRequestMessageWithAppointment = (): InviteResponseArguments['mailMsg'] => {
+	const mailMsg = buildMailMessageType(MESSAGE_METHOD.REQUEST, MESSAGE_TYPE.SINGLE, false);
+	const [invite] = mailMsg.invite;
+	return {
+		...mailMsg,
+		invite: [{ ...invite, comp: [{ ...invite.comp[0], apptId: '1484' }] }]
+	};
 };
 
 describe('invite response component', () => {
@@ -309,6 +320,23 @@ describe('invite response component', () => {
 				expect(calendar).toBeVisible();
 			});
 			describe('three different buttons to reply to the invitation: ', () => {
+				test('the buttons are still displayed when the mail message is flagged', async () => {
+					setupFoldersStore();
+					setupServerSingleEventResponse(singleAppointmentResponse, singleGetMsgResponse);
+					const mailMsg = buildRequestMessageWithAppointment();
+					const store = configureStore({ reducer: combineReducers(reducers) });
+					const { rerender } = setupTest(
+						<InviteResponse mailMsg={mailMsg} moveToTrash={vi.fn()} />,
+						{ store }
+					);
+					await screen.findByRole('button', { name: /accept/i });
+
+					rerender(
+						<InviteResponse mailMsg={{ ...mailMsg, flagged: true }} moveToTrash={vi.fn()} />
+					);
+
+					expect(screen.getByRole('button', { name: /accept/i })).toBeVisible();
+				});
 				describe('a button to accept the invitation', () => {
 					test('has the label "accept"', async () => {
 						setupFoldersStore();
