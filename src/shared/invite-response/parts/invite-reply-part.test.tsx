@@ -7,7 +7,7 @@
 import React from 'react';
 
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { useFolderStore } from '@zextras/carbonio-ui-commons';
 import { keyBy } from 'lodash';
 
@@ -138,6 +138,37 @@ describe('InviteReplyPart - Calendar Selection', () => {
 
 				const acceptButton = await screen.findByRole('button', { name: /Accept/i });
 				await user.click(acceptButton);
+
+				expect(vi.mocked(sendResponse)).toHaveBeenCalledWith(
+					expect.objectContaining({
+						activeCalendar: expect.objectContaining({ id: secondaryCalendar.id })
+					})
+				);
+			});
+
+			test('displays the calendar matching zimbraPrefDefaultCalendarId when calendars are loaded after the first render', async () => {
+				useFolderStore.setState(() => ({ folders: {} }));
+				const mailMsg = buildMailMessageType(MESSAGE_METHOD.REQUEST, MESSAGE_TYPE.SINGLE, false);
+				setupTest(<InviteReplyPart inviteId={mailMsg.id} message={mailMsg} />, { store });
+
+				act(() => {
+					setupFoldersStore();
+				});
+
+				expect(await screen.findByText(SECONDARY_CALENDAR_NAME)).toBeVisible();
+			});
+
+			test('accepts the invite into the calendar matching zimbraPrefDefaultCalendarId when calendars are loaded after the first render', async () => {
+				useFolderStore.setState(() => ({ folders: {} }));
+				const mailMsg = buildMailMessageType(MESSAGE_METHOD.REQUEST, MESSAGE_TYPE.SINGLE, false);
+				const { user } = setupTest(<InviteReplyPart inviteId={mailMsg.id} message={mailMsg} />, {
+					store
+				});
+
+				act(() => {
+					setupFoldersStore();
+				});
+				await user.click(await screen.findByRole('button', { name: /Accept/i }));
 
 				expect(vi.mocked(sendResponse)).toHaveBeenCalledWith(
 					expect.objectContaining({
