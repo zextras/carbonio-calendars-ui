@@ -255,7 +255,19 @@ export const MainEditModal: FC<MainEditModalProps> = ({ folder, totalAppointment
 		[setModal, setActiveGrant]
 	);
 
-	const title = useMemo(() => t('action.edit_and_share_calendar', 'Edit and share calendar'), [t]);
+	// Viewers (no write permission) can only edit the local properties of the mount point
+	const canShare = useMemo(
+		() => !(folder.isLink && folder.owner) && !(folder.perm && !/w/.test(folder.perm)),
+		[folder]
+	);
+
+	const title = useMemo(
+		() =>
+			canShare
+				? t('action.edit_and_share_calendar', 'Edit and share calendar')
+				: t('action.edit_calendar', 'Edit calendar'),
+		[canShare, t]
+	);
 
 	const placeholder = useMemo(
 		() => `${t('label.choose_representative_name', 'Choose a representative name')}*`,
@@ -389,7 +401,7 @@ export const MainEditModal: FC<MainEditModalProps> = ({ folder, totalAppointment
 					/>
 
 					{/* Internal sharing */}
-					{!(folder.isLink && folder.owner) && (
+					{canShare && (
 						<Container
 							mainAlignment="flex-start"
 							crossAlignment="flex-start"
@@ -480,7 +492,7 @@ export const MainEditModal: FC<MainEditModalProps> = ({ folder, totalAppointment
 					)}
 
 					{/* Public sharing */}
-					{isPublicShareEnabled && !(folder.isLink && folder.owner) && (
+					{isPublicShareEnabled && canShare && (
 						<Container
 							mainAlignment="flex-start"
 							crossAlignment="flex-start"

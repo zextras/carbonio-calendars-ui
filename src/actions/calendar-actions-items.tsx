@@ -161,18 +161,18 @@ export const editCalendarItem = ({
 	item: { id: string; absFolderPath?: string; f?: string; url?: string; perm?: string };
 }): CalendarActionsItems => {
 	const isCaldavChildFolder = isCaldavChild(item as any);
+	// Users without write permission (viewers) can still edit the local properties of the
+	// mount point (name, color), but cannot share the calendar
+	const isReadOnly = item.perm ? !/w/.test(item.perm) : false;
 	return {
 		id: FOLDER_ACTIONS.EDIT,
 		icon: 'Edit2Outline',
-		label: isCaldavChildFolder
+		label: isCaldavChildFolder || isReadOnly
 			? t('action.edit_calendar', 'Edit calendar')
 			: t('action.edit_and_share_calendar', 'Edit and share calendar'),
 		tooltipLabel: noPermissionLabel,
 		onClick: editCalendar({ createModal, closeModal, item }),
-		disabled:
-			hasId(item, SIDEBAR_ITEMS.ALL_CALENDAR) ||
-			isTrashOrNestedInIt(item) ||
-			(item.perm ? !/w/.test(item.perm) : false)
+		disabled: hasId(item, SIDEBAR_ITEMS.ALL_CALENDAR) || isTrashOrNestedInIt(item)
 	};
 };
 

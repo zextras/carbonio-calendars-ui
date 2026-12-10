@@ -307,6 +307,22 @@ describe('MainEditModal', () => {
 			expect(screen.queryByText('Public sharing')).not.toBeInTheDocument();
 		});
 
+		it('should not render, nor offer internal sharing, for viewers without write permission', () => {
+			const folder = {
+				...generateFolder({ view: FOLDER_VIEW.appointment }),
+				perm: 'r'
+			};
+
+			setupTest(<MainEditModalTestWrapper folder={folder} totalAppointments={0} grant={[]} />, {
+				store
+			});
+
+			expect(screen.queryByText('Public sharing')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('internalSharingHeader')).not.toBeInTheDocument();
+			expect(screen.getByText('Edit calendar')).toBeVisible();
+			expect(screen.getByRole('button', { name: /ok/i })).toBeEnabled();
+		});
+
 		describe('Public sharing checkbox', () => {
 			it('should be checked when calendar is already publicly shared', () => {
 				const folder = generateFolder({ view: FOLDER_VIEW.appointment });
