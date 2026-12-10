@@ -51,7 +51,11 @@ export const SharesInfoModal: FC<SharesInfoModalProps> = ({ onClose, folder }) =
 			crossAlignment="flex-start"
 			height="fit"
 		>
-			<ModalHeader title={`${t('folder.share_info', 'Share Info')} `} onClose={onClose} />
+			<ModalHeader
+				title={`${t('folder.share_info', 'Share Info')} `}
+				onClose={onClose}
+				showCloseIcon
+			/>
 			<ShareInfoRow
 				icon="InfoOutline"
 				label={`${t('shared_items', 'Shared items')}`}
