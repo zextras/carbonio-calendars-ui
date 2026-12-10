@@ -1,3 +1,13 @@
+## <small>1.40.1 (2026-12-10)</small>
+
+* fix: add close icon to the share info modal header ([0e40f63](https://github.com/zextras/carbonio-calendars-ui/commit/0e40f63))
+* fix(CO-3638): let viewers edit mount point name and color without share options ([0501824](https://github.com/zextras/carbonio-calendars-ui/commit/0501824))
+* fix: declare dompurify as a direct dependency ([3ca2ff0](https://github.com/zextras/carbonio-calendars-ui/commit/3ca2ff0))
+* change Jenkins file ([90da954](https://github.com/zextras/carbonio-calendars-ui/commit/90da954))
+* fix(invite): fix invite description rendering ([3a43c01](https://github.com/zextras/carbonio-calendars-ui/commit/3a43c01))
+* fix: allow unchecking free/busy and invite permissions to revoke grants ([889b02c](https://github.com/zextras/carbonio-calendars-ui/commit/889b02c))
+* fix: reset permissions dirty state after save and discard ([a5c042c](https://github.com/zextras/carbonio-calendars-ui/commit/a5c042c))
+
 ## 1.40.0 (2026-10-01)
 
 * feat(CO-4361): support custom tag colors with the shared color picker (#870) ([f715d06](https://github.com/zextras/carbonio-calendars-ui/commit/f715d06)), closes [#870](https://github.com/zextras/carbonio-calendars-ui/issues/870)
