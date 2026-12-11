@@ -33,6 +33,7 @@ import { NeverSentWarningRow } from '../event-summary-view/never-sent-warning-ro
 import TagsRow from '../event-summary-view/tags-row';
 import { TimeInfoRow } from '../event-summary-view/time-info-row';
 import { VirtualRoomRow } from '../event-summary-view/virtual-room-row';
+import { CalendarSharingStatusIcon } from 'commons/calendar-sharing-status-icon';
 import { getCalendarOwnerEmail, getFolderIcon, isExternalSyncFolder } from 'commons/utilities';
 
 const PaddedRow = styled(Row)`
@@ -218,6 +219,7 @@ export const DetailsPart = ({
 							color={color.color}
 							icon={calendarIcon}
 						/>
+						<CalendarSharingStatusIcon calendar={calendar} tooltipPlacement="left" />
 					</Container>
 					{timeData && <TimeInfoRow timeInfoData={timeData} />}
 					{locationData && locationData?.class !== 'PRI' && (

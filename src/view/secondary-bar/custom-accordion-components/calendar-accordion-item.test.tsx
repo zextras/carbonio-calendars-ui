@@ -49,7 +49,7 @@ describe('CalendarAccordionItem', () => {
 			expect(screen.getByText('Calendar')).toBeVisible();
 		});
 
-		it('appends the owner to the label for a linked calendar', () => {
+		it('shows only the calendar name, without the owner email, for a linked calendar', () => {
 			const customFolder = {
 				...generateFolder({
 					view: 'appointment',
@@ -65,7 +65,7 @@ describe('CalendarAccordionItem', () => {
 			setupCalendarAccordionItem(item, [customFolder]);
 
 			expect(screen.getByText('Calendar')).toBeVisible();
-			expect(screen.getByText('(mattia.tisato@zextras.com)')).toBeVisible();
+			expect(screen.queryByText(/mattia\.tisato@zextras\.com/)).not.toBeInTheDocument();
 		});
 
 		it('does not append an owner to the label for a non-linked calendar', () => {
@@ -295,9 +295,26 @@ describe('CalendarAccordionItem', () => {
 			setupCalendarAccordionItem(item, [customFolder]);
 
 			expect(screen.getByTestId(TEST_SELECTORS.ICONS.shared)).toBeVisible();
+			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.linked)).not.toBeInTheDocument();
 		});
 
-		it('shows no status icon when calendar is a linked calendar (shared with me)', () => {
+		it('shows no shared status icon when calendar has no grants', () => {
+			const customFolder = generateFolder({
+				view: 'appointment',
+				id: '2345',
+				name: 'CustomCalendar',
+				acl: { grant: [] },
+				checked: false
+			});
+			const item = { id: customFolder.id };
+
+			setupCalendarAccordionItem(item, [customFolder]);
+
+			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.shared)).not.toBeInTheDocument();
+			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.linked)).not.toBeInTheDocument();
+		});
+
+		it('shows linked status icon, together with the shared calendar icon, when calendar is a link', () => {
 			const customFolder = generateFolder({
 				view: 'appointment',
 				id: '2345',
@@ -310,7 +327,32 @@ describe('CalendarAccordionItem', () => {
 
 			setupCalendarAccordionItem(item, [customFolder]);
 
+			expect(screen.getByTestId(TEST_SELECTORS.ICONS.linked)).toBeVisible();
+			expect(screen.getByTestId(TEST_SELECTORS.ICONS.unSelectedSharedCalendar)).toBeVisible();
 			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.shared)).not.toBeInTheDocument();
+		});
+
+		it('shows linked status icon when calendar is a child of a linked calendar', () => {
+			const linkedParent = generateFolder({
+				view: 'appointment',
+				id: '2345',
+				name: 'LinkedParent',
+				isLink: true,
+				absFolderPath: '/LinkedParent',
+				checked: false
+			});
+			const child = generateFolder({
+				view: 'appointment',
+				id: '2346',
+				name: 'LinkedChild',
+				absFolderPath: '/LinkedParent/LinkedChild',
+				checked: false
+			});
+			const item = { id: child.id };
+
+			setupCalendarAccordionItem(item, [linkedParent, child]);
+
+			expect(screen.getByTestId(TEST_SELECTORS.ICONS.linked)).toBeVisible();
 		});
 	});
 
