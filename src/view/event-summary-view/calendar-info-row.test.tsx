@@ -58,6 +58,24 @@ describe('CalendarInfoRow', () => {
 		expect(screen.getByText('Calendar')).toBeVisible();
 		expect(screen.getByText('(mattia.tisato@zextras.com)')).toBeVisible();
 		expect(screen.getByTestId('icon: SharedCalendar')).toBeVisible();
+		expect(screen.getByTestId('icon: Linked')).toBeVisible();
+	});
+
+	it('shows the Shared icon for a calendar the user has shared with other people', () => {
+		const customFolder = generateFolder({
+			view: 'appointment',
+			id: '2345',
+			name: 'CustomCalendar',
+			isLink: false,
+			acl: { grant: [{ zid: 'zid', gt: 'usr', perm: 'r', d: 'foo@test.com' }] }
+		});
+		populateFoldersStore({ customFolders: [customFolder] });
+		const event = mockedData.getEvent({ resource: { calendar: { id: customFolder.id } } });
+
+		setupTest(<CalendarInfoRow event={event} />);
+
+		expect(screen.getByTestId('icon: Shared')).toBeVisible();
+		expect(screen.queryByTestId('icon: Linked')).not.toBeInTheDocument();
 	});
 
 	it('shows the delegated-calendar icon and the shared account owner email for a calendar belonging to a shared account', () => {
