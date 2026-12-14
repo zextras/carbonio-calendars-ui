@@ -1,3 +1,12 @@
+## 1.50.0 (2026-12-14)
+
+* feat(CO-4920): restore the arrow share icons and single-line calendar names (#947) ([c3bd1e8](https://github.com/zextras/carbonio-calendars-ui/commit/c3bd1e8)), closes [#947](https://github.com/zextras/carbonio-calendars-ui/issues/947)
+* chore(deps): lock file maintenance (#946) ([8a8f283](https://github.com/zextras/carbonio-calendars-ui/commit/8a8f283)), closes [#946](https://github.com/zextras/carbonio-calendars-ui/issues/946)
+* chore(deps): update babel to v7.29.17 (#941) ([13cbbbf](https://github.com/zextras/carbonio-calendars-ui/commit/13cbbbf)), closes [#941](https://github.com/zextras/carbonio-calendars-ui/issues/941)
+* chore(deps): update dependency @types/lodash to v4.17.28 (#942) ([4acdf9a](https://github.com/zextras/carbonio-calendars-ui/commit/4acdf9a)), closes [#942](https://github.com/zextras/carbonio-calendars-ui/issues/942)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.37 (#943) ([60a2ef6](https://github.com/zextras/carbonio-calendars-ui/commit/60a2ef6)), closes [#943](https://github.com/zextras/carbonio-calendars-ui/issues/943)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.2 (#940) ([cc264db](https://github.com/zextras/carbonio-calendars-ui/commit/cc264db)), closes [#940](https://github.com/zextras/carbonio-calendars-ui/issues/940)
+
 ## <small>1.49.1 (2026-12-01)</small>
 
 * fix: custom repeat modal crashed the editor board with "Invalid time value" ([b2b28d6](https://github.com/zextras/carbonio-calendars-ui/commit/b2b28d6))
