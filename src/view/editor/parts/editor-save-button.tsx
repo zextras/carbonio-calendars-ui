@@ -8,7 +8,11 @@ import React, { ReactElement, useCallback } from 'react';
 import { Button, Tooltip, useModal, useSnackbar } from '@zextras/carbonio-design-system';
 import { useTranslation } from 'react-i18next';
 
-import { useEditorResourcesState, useEditorSaveButtonState } from './editor-button-hooks';
+import {
+	useEditorButtonSavingState,
+	useEditorResourcesState,
+	useEditorSaveButtonState
+} from './editor-button-hooks';
 import { onSave } from 'commons/editor-save-send-fns';
 import { StoreProvider } from 'store/redux';
 import { useAppDispatch, useAppSelector } from 'store/redux/hooks';
@@ -176,13 +180,18 @@ export const EditorSaveButton = ({ editorId }: EditorProps): ReactElement => {
 		proceedWithSave
 	]);
 
+	const { isSaving, buttonRef, onClickKeepingFocus } = useEditorButtonSavingState(
+		editorId,
+		onClick
+	);
+
 	return (
-		<Tooltip label={disabledTooltipLabel} disabled={!isSaveDisabled}>
+		<Tooltip label={disabledTooltipLabel} disabled={!isSaveDisabled} triggerRef={buttonRef}>
 			<Button
 				label={t('label.save', 'Save')}
 				icon="SaveOutline"
-				disabled={isSaveDisabled}
-				onClick={onClick}
+				disabled={isSaveDisabled || isSaving}
+				onClick={onClickKeepingFocus}
 				type="outlined"
 			/>
 		</Tooltip>
