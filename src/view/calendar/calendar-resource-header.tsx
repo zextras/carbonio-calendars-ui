@@ -6,8 +6,10 @@
 import React, { useEffect, useRef } from 'react';
 
 import { Icon, Padding, Row, Text, Tooltip } from '@zextras/carbonio-design-system';
+import { useFolder } from '@zextras/carbonio-ui-commons';
 import type { ResourceHeaderProps } from 'react-big-calendar';
 
+import { CalendarSharingStatusIcon } from '../../commons/calendar-sharing-status-icon';
 import { setCalendarColor } from '../../normalizations/normalizations-utils';
 
 export type CalendarResource = {
@@ -27,6 +29,7 @@ export const CalendarResourceHeader = (
 		rgb: props.resource.rgb
 	});
 	const rowRef = useRef<HTMLDivElement>(null);
+	const calendar = useFolder(props.resource.id);
 	const tooltipLabel = props.resource.owner
 		? `${props.resource.title} (${props.resource.owner})`
 		: props.resource.title;
@@ -100,6 +103,7 @@ export const CalendarResourceHeader = (
 					)}
 				</Row>
 			</Tooltip>
+			<CalendarSharingStatusIcon calendar={calendar} />
 		</Row>
 	);
 };

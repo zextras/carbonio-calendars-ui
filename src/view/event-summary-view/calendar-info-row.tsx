@@ -8,6 +8,7 @@ import React, { ReactElement, useMemo } from 'react';
 import { getColor, Icon, Padding, Row, Text, useTheme } from '@zextras/carbonio-design-system';
 import { useFolder } from '@zextras/carbonio-ui-commons';
 
+import { CalendarSharingStatusIcon } from '../../commons/calendar-sharing-status-icon';
 import { getCalendarOwnerEmail, getFolderIcon } from '../../commons/utilities';
 import { setCalendarColor } from '../../normalizations/normalizations-utils';
 import { EventType } from '../../types/event';
@@ -48,6 +49,7 @@ export const CalendarInfoRow = ({ event }: CalendarInfoRowProps): ReactElement =
 								</Text>
 							)}
 						</Row>
+						<CalendarSharingStatusIcon calendar={calendar} />
 					</Row>
 				</Row>
 			)}
