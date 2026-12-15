@@ -141,14 +141,15 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 	}, [createSnackbar, dispatch, links, onClose]);
 
 	const shared = map(calendars, (calendar) => ({
-		id: `${calendar?.ownerName} - ${calendar.folderId} - ${calendar.granteeType} - ${calendar.granteeName}`,
+		id: `${calendar.ownerId} - ${calendar.folderId} - ${calendar.granteeType} - ${calendar.granteeName}`,
 		label: getFolderTranslatedName({
 			folderId: calendar.folderId ?? '',
 			folderName: last(split(calendar.folderPath, '/')) ?? ''
 		}),
 		open: true,
 		items: [],
-		ownerName: calendar.ownerName,
+		// the server omits ownerName when the owner has no display name
+		ownerName: calendar.ownerName ?? calendar.ownerEmail,
 		ownerId: calendar.ownerId,
 		checked: false,
 		folderId: calendar.folderId,
@@ -157,7 +158,7 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 		CustomComponent: CustomItem
 	}));
 
-	const filteredFolders = useMemo(() => groupBy(shared, 'ownerName'), [shared]);
+	const filteredFolders = useMemo(() => groupBy(shared, 'ownerId'), [shared]);
 
 	const nestedData = useMemo(
 		() => [
@@ -196,8 +197,8 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 	const filterResults = useCallback(
 		(ev: React.ChangeEvent<HTMLInputElement>): void => {
 			setData(
-				pickBy(filteredFolders, (value, key) =>
-					startsWith(toLower(key), toLower(ev?.target?.value))
+				pickBy(filteredFolders, (value) =>
+					startsWith(toLower(value[0].ownerName), toLower(ev?.target?.value))
 				)
 			);
 		},
