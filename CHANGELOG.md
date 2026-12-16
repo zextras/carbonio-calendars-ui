@@ -1,3 +1,11 @@
+## <small>1.50.2 (2026-12-16)</small>
+
+* Merge branch 'main' into fix/CO-5020 ([55324c0](https://github.com/zextras/carbonio-calendars-ui/commit/55324c0))
+* Merge pull request #952 from zextras/fix/CO-5020 ([58aed4b](https://github.com/zextras/carbonio-calendars-ui/commit/58aed4b)), closes [#952](https://github.com/zextras/carbonio-calendars-ui/issues/952)
+* refactor(CO-5020): use Array.prototype.map for the shared calendars ([cbe397a](https://github.com/zextras/carbonio-calendars-ui/commit/cbe397a))
+* fix(CO-5020): keep every checked calendar after filtering by owner in Find shares ([cd327fb](https://github.com/zextras/carbonio-calendars-ui/commit/cd327fb))
+* fix(CO-5020): name shared calendars after the owner email when the owner has no display name ([20b603a](https://github.com/zextras/carbonio-calendars-ui/commit/20b603a))
+
 ## <small>1.50.1 (2026-12-16)</small>
 
 * fix(CO-5037): create a new appointment only once when Save or Send is clicked again before the respo ([2d776c8](https://github.com/zextras/carbonio-calendars-ui/commit/2d776c8)), closes [#949](https://github.com/zextras/carbonio-calendars-ui/issues/949)
