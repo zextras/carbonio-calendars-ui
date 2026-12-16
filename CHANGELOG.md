@@ -1,3 +1,14 @@
+## <small>1.50.1 (2026-12-16)</small>
+
+* fix(CO-5037): create a new appointment only once when Save or Send is clicked again before the respo ([2d776c8](https://github.com/zextras/carbonio-calendars-ui/commit/2d776c8)), closes [#949](https://github.com/zextras/carbonio-calendars-ui/issues/949)
+* chore(deps): update babel to v7.29.20 (#951) ([8e68829](https://github.com/zextras/carbonio-calendars-ui/commit/8e68829)), closes [#951](https://github.com/zextras/carbonio-calendars-ui/issues/951)
+* chore(deps): update dependency @testing-library/user-event to v14.6.15 (#953) ([1a9cd69](https://github.com/zextras/carbonio-calendars-ui/commit/1a9cd69)), closes [#953](https://github.com/zextras/carbonio-calendars-ui/issues/953)
+* chore(deps): update dependency @types/react to v18.3.33 (#954) ([a65f7ea](https://github.com/zextras/carbonio-calendars-ui/commit/a65f7ea)), closes [#954](https://github.com/zextras/carbonio-calendars-ui/issues/954)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.43 (#956) ([2852c92](https://github.com/zextras/carbonio-calendars-ui/commit/2852c92)), closes [#956](https://github.com/zextras/carbonio-calendars-ui/issues/956)
+* chore(deps): update dependency @zextras/carbonio-ui-sdk to v2.5.0 (#957) ([b55f835](https://github.com/zextras/carbonio-calendars-ui/commit/b55f835)), closes [#957](https://github.com/zextras/carbonio-calendars-ui/issues/957)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.8 (#950) ([e14a0e8](https://github.com/zextras/carbonio-calendars-ui/commit/e14a0e8)), closes [#950](https://github.com/zextras/carbonio-calendars-ui/issues/950)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.9 (#955) ([8c6b5a4](https://github.com/zextras/carbonio-calendars-ui/commit/8c6b5a4)), closes [#955](https://github.com/zextras/carbonio-calendars-ui/issues/955)
+
 ## 1.50.0 (2026-12-14)
 
 * feat(CO-4920): restore the arrow share icons and single-line calendar names (#947) ([c3bd1e8](https://github.com/zextras/carbonio-calendars-ui/commit/c3bd1e8)), closes [#947](https://github.com/zextras/carbonio-calendars-ui/issues/947)
