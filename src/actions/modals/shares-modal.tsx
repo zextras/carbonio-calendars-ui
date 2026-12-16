@@ -3,12 +3,22 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import React, { FC, ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+	ComponentType,
+	FC,
+	ReactElement,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState
+} from 'react';
 
 import styled from '@emotion/styled';
 import {
 	Accordion,
 	AccordionItem,
+	AccordionItemType,
 	Checkbox,
 	Container,
 	Icon,
@@ -36,8 +46,7 @@ import {
 	split,
 	startsWith,
 	toLower,
-	uniqWith,
-	values
+	uniqWith
 } from 'lodash';
 import { Trans } from 'react-i18next';
 
@@ -91,7 +100,7 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 }) => {
 	const nameInputRef = useRef<HTMLInputElement>(null);
 	const [links, setLinks] = useState([]);
-	const [data, setData] = useState<any>();
+	const [ownerFilter, setOwnerFilter] = useState('');
 	const dispatch = useAppDispatch();
 	const createSnackbar = useSnackbar();
 	const onConfirm = useCallback(() => {
@@ -140,25 +149,39 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 		onClose();
 	}, [createSnackbar, dispatch, links, onClose]);
 
-	const shared = map(calendars, (calendar) => ({
-		id: `${calendar.ownerId} - ${calendar.folderId} - ${calendar.granteeType} - ${calendar.granteeName}`,
-		label: getFolderTranslatedName({
-			folderId: calendar.folderId ?? '',
-			folderName: last(split(calendar.folderPath, '/')) ?? ''
-		}),
-		open: true,
-		items: [],
-		// the server omits ownerName when the owner has no display name
-		ownerName: calendar.ownerName ?? calendar.ownerEmail,
-		ownerId: calendar.ownerId,
-		checked: false,
-		folderId: calendar.folderId,
-		setLinks,
-		links,
-		CustomComponent: CustomItem
-	}));
+	// rebuilt when links change, so each item's click starts from the current selection
+	const shared = useMemo(
+		() =>
+			map(calendars, (calendar) => ({
+				id: `${calendar.ownerId} - ${calendar.folderId} - ${calendar.granteeType} - ${calendar.granteeName}`,
+				label: getFolderTranslatedName({
+					folderId: calendar.folderId ?? '',
+					folderName: last(split(calendar.folderPath, '/')) ?? ''
+				}),
+				open: true,
+				items: [],
+				// the server omits ownerName when the owner has no display name
+				ownerName: calendar.ownerName ?? calendar.ownerEmail,
+				ownerId: calendar.ownerId,
+				checked: false,
+				folderId: calendar.folderId,
+				setLinks,
+				links,
+				// the accordion passes the whole item, setLinks and links included
+				CustomComponent: CustomItem as unknown as ComponentType<{ item: AccordionItemType }>
+			})),
+		[calendars, links]
+	);
 
 	const filteredFolders = useMemo(() => groupBy(shared, 'ownerId'), [shared]);
+
+	const visibleFolders = useMemo(
+		() =>
+			pickBy(filteredFolders, (value) =>
+				startsWith(toLower(value[0].ownerName), toLower(ownerFilter))
+			),
+		[filteredFolders, ownerFilter]
+	);
 
 	const nestedData = useMemo(
 		() => [
@@ -167,8 +190,8 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 				label: getFolderTranslatedName({ folderId: FOLDERS.USER_ROOT, folderName: 'Root' }),
 				level: 0,
 				open: true,
-				items: map(values(data ?? filteredFolders), (value) => ({
-					id: value[0].ownerId,
+				items: map(visibleFolders, (value, ownerId) => ({
+					id: ownerId,
 					label: (
 						<Trans
 							i18nKey="label.shares_items"
@@ -191,19 +214,12 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 				onClick: () => null
 			}
 		],
-		[data, filteredFolders]
+		[visibleFolders]
 	);
 
-	const filterResults = useCallback(
-		(ev: React.ChangeEvent<HTMLInputElement>): void => {
-			setData(
-				pickBy(filteredFolders, (value) =>
-					startsWith(toLower(value[0].ownerName), toLower(ev?.target?.value))
-				)
-			);
-		},
-		[filteredFolders]
-	);
+	const filterResults = useCallback((ev: React.ChangeEvent<HTMLInputElement>): void => {
+		setOwnerFilter(ev.target.value);
+	}, []);
 
 	useEffect(() => {
 		nameInputRef.current?.focus();

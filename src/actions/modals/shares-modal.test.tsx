@@ -17,6 +17,8 @@ import { createSoapAPIInterceptor } from '@test-utils/network/msw/create-api-int
 
 type CapturedLink = { name: string; zid: string };
 
+const UNCHECKED_ICON = 'icon: Square';
+
 const shares = getShareInfoOwnerWithoutDisplayName.share.map(
 	(share) => ({ ...share, folderId: `${share.folderId}` }) as unknown as ResFolder
 );
@@ -28,14 +30,18 @@ const otherOwnerWithoutDisplayName = {
 	ownerEmail: 'user4@example.com'
 };
 
+// the accordion items accept clicks once their open transition has run
+const runAccordionTransitions = (): void => {
+	act(() => {
+		vi.runOnlyPendingTimers();
+	});
+};
+
 const setupModal = (calendars: Array<ResFolder>): ReturnType<typeof setupTest> => {
 	const result = setupTest(<SharesModal calendars={calendars} onClose={vi.fn()} />, {
 		store: configureStore({ reducer: combineReducers(reducers) })
 	});
-	// the accordion items accept clicks once their open transition has run
-	act(() => {
-		vi.runOnlyPendingTimers();
-	});
+	runAccordionTransitions();
 	return result;
 };
 
@@ -95,7 +101,7 @@ describe('SharesModal', () => {
 			const capturedLinks = captureMountpointLinks();
 			const { user } = setupModal(shares);
 
-			const [firstCheckbox, secondCheckbox] = screen.getAllByTestId('icon: Square');
+			const [firstCheckbox, secondCheckbox] = screen.getAllByTestId(UNCHECKED_ICON);
 			await user.click(firstCheckbox);
 			await user.click(secondCheckbox);
 			await user.click(screen.getByRole('button', { name: /add/i }));
@@ -112,11 +118,29 @@ describe('SharesModal', () => {
 			]);
 		});
 
+		it('adds every calendar checked after using the owner filter', async () => {
+			const capturedLinks = captureMountpointLinks();
+			const { user } = setupModal(shares);
+
+			await user.type(screen.getByRole('textbox'), 'user1');
+			await user.clear(screen.getByRole('textbox'));
+			runAccordionTransitions();
+			const [firstCheckbox, secondCheckbox] = screen.getAllByTestId(UNCHECKED_ICON);
+			await user.click(firstCheckbox);
+			await user.click(secondCheckbox);
+			await user.click(screen.getByRole('button', { name: /add/i }));
+
+			expect(await capturedLinks).toEqual([
+				expect.objectContaining({ zid: ownerWithoutDisplayName.ownerId }),
+				expect.objectContaining({ zid: ownerWithDisplayName.ownerId })
+			]);
+		});
+
 		it('unchecking one of two owners keeps the calendar of the other', async () => {
 			const capturedLinks = captureMountpointLinks();
 			const { user } = setupModal([ownerWithoutDisplayName, otherOwnerWithoutDisplayName]);
 
-			const [firstCheckbox, secondCheckbox] = screen.getAllByTestId('icon: Square');
+			const [firstCheckbox, secondCheckbox] = screen.getAllByTestId(UNCHECKED_ICON);
 			await user.click(firstCheckbox);
 			await user.click(secondCheckbox);
 			await user.click(screen.getAllByTestId('icon: CheckmarkSquare')[0]);
