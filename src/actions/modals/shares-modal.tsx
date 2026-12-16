@@ -152,7 +152,7 @@ export const SharesModal: FC<{ calendars: ResFolder[]; onClose: () => void }> = 
 	// rebuilt when links change, so each item's click starts from the current selection
 	const shared = useMemo(
 		() =>
-			map(calendars, (calendar) => ({
+			calendars.map((calendar) => ({
 				id: `${calendar.ownerId} - ${calendar.folderId} - ${calendar.granteeType} - ${calendar.granteeName}`,
 				label: getFolderTranslatedName({
 					folderId: calendar.folderId ?? '',
