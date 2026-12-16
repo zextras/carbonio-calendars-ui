@@ -10,7 +10,7 @@ import { closeBoard, useBoard } from '@zextras/carbonio-shell-ui';
 import { useHistoryNavigation } from '@zextras/carbonio-ui-commons';
 import { useTranslation } from 'react-i18next';
 
-import { useEditorSendButtonState } from './editor-button-hooks';
+import { useEditorButtonSavingState, useEditorSendButtonState } from './editor-button-hooks';
 import { onSend } from 'commons/editor-save-send-fns';
 import { CALENDAR_ROUTE } from 'constants/index';
 import { getAppointmentSendErrorLabel } from 'soap/errors/send-to-distribution-list-denied';
@@ -162,13 +162,18 @@ export const EditorSendButton = ({ editorId }: EditorProps): ReactElement => {
 		proceedWithSend
 	]);
 
+	const { isSaving, buttonRef, onClickKeepingFocus } = useEditorButtonSavingState(
+		editorId,
+		onClick
+	);
+
 	return (
-		<Tooltip label={disabledTooltipLabel} disabled={!isSendDisabled}>
+		<Tooltip label={disabledTooltipLabel} disabled={!isSendDisabled} triggerRef={buttonRef}>
 			<Button
 				label={t('action.send', 'Send')}
 				icon="PaperPlane"
-				disabled={isSendDisabled}
-				onClick={onClick}
+				disabled={isSendDisabled || isSaving}
+				onClick={onClickKeepingFocus}
 			/>
 		</Tooltip>
 	);
