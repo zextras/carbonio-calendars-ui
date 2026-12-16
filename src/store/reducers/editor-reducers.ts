@@ -345,3 +345,16 @@ export const updateEditorReducer = (
 		state.originalEditors[payload.id] = saved;
 	}
 };
+
+export const setEditorSavingReducer = (
+	state: EditorSlice,
+	{ payload }: PayloadAction<{ id: string; saving: boolean }>
+): void => {
+	if (payload.saving) {
+		// eslint-disable-next-line no-param-reassign
+		state.saving[payload.id] = true;
+	} else {
+		// eslint-disable-next-line no-param-reassign
+		delete state.saving[payload.id];
+	}
+};
