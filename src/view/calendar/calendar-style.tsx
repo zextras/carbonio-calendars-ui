@@ -729,7 +729,9 @@ const CalendarStyle: React.FC<CalendarStyleProps> = ({
 
 				.rbc-current-time-indicator {
 					position: absolute;
-					z-index: 3;
+					/* above the events (z-index: 4 on .rbc-day-slot .rbc-event), below the
+					   sticky time gutter of the resources view (z-index: 10) */
+					z-index: 5;
 					left: 0;
 					right: 0;
 					height: 0.125rem;
