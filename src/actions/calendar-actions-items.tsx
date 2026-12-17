@@ -43,11 +43,13 @@ import {
 	sharesInfo
 } from './calendar-actions-fn';
 import {
+	canManageCalendarSharing,
 	isCaldavChild,
 	isCaldavRootFolder,
 	isExternalSyncFolder,
 	isLinkChild,
-	isMainRootChild
+	isMainRootChild,
+	isOwnMountpoint
 } from 'commons/utilities';
 import { CalendarActionsId, FOLDER_ACTIONS, SIDEBAR_ITEMS } from 'constants/sidebar';
 
@@ -158,21 +160,31 @@ export const editCalendarItem = ({
 }: {
 	createModal: CreateModalFn;
 	closeModal: CloseModalFn;
-	item: { id: string; absFolderPath?: string; f?: string; url?: string; perm?: string };
+	item: {
+		id: string;
+		absFolderPath?: string;
+		f?: string;
+		url?: string;
+		perm?: string;
+		isLink?: boolean;
+		owner?: string;
+	};
 }): CalendarActionsItems => {
 	const isCaldavChildFolder = isCaldavChild(item as any);
+	const requiresWriteRight = !isOwnMountpoint(item);
 	return {
 		id: FOLDER_ACTIONS.EDIT,
 		icon: 'Edit2Outline',
-		label: isCaldavChildFolder
-			? t('action.edit_calendar', 'Edit calendar')
-			: t('action.edit_and_share_calendar', 'Edit and share calendar'),
+		label:
+			isCaldavChildFolder || !canManageCalendarSharing(item)
+				? t('action.edit_calendar', 'Edit calendar')
+				: t('action.edit_and_share_calendar', 'Edit and share calendar'),
 		tooltipLabel: noPermissionLabel,
 		onClick: editCalendar({ createModal, closeModal, item }),
 		disabled:
 			hasId(item, SIDEBAR_ITEMS.ALL_CALENDAR) ||
 			isTrashOrNestedInIt(item) ||
-			(item.perm ? !/w/.test(item.perm) : false)
+			(requiresWriteRight && (item.perm ? !/w/.test(item.perm) : false))
 	};
 };
 
