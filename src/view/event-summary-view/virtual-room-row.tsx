@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import { CRB_XPROPS, CRB_XPARAMS } from '../../constants/xprops';
 import { XPropProps } from '../../types/store/invite';
+import { isHttpUrl } from '../../utils/url';
 
 export const VirtualRoomRow = ({
 	xprop,
@@ -29,9 +30,10 @@ export const VirtualRoomRow = ({
 	if (room) {
 		const roomName = find(room.xparam, ['name', CRB_XPARAMS.ROOM_NAME])?.value;
 		const roomLink = find(room.xparam, ['name', CRB_XPARAMS.ROOM_LINK])?.value;
+		const hasValidLink = isHttpUrl(roomLink);
 		return (
 			<Row width="fill" mainAlignment="flex-start" padding={{ top: 'small' }}>
-				<Tooltip label={tooltipLabel}>
+				<Tooltip label={tooltipLabel} disabled={!hasValidLink}>
 					<Row mainAlignment="flex-start">
 						{showIcon && (
 							<Padding right="small">
@@ -40,9 +42,13 @@ export const VirtualRoomRow = ({
 						)}
 						<Row takeAvailableSpace mainAlignment="flex-start">
 							<Text color="gray1" size={fontSize}>
-								<a href={roomLink} target="_blank" rel="noreferrer">
-									{roomName}
-								</a>
+								{hasValidLink ? (
+									<a href={roomLink} target="_blank" rel="noreferrer">
+										{roomName}
+									</a>
+								) : (
+									roomName
+								)}
 							</Text>
 						</Row>
 					</Row>
