@@ -200,6 +200,9 @@ const AppRegistrations = (): null => {
 			id: 'new-appointment',
 			type: 'new'
 		});
+	}, [calendars, dispatch, newAction]);
+
+	useEffect(() => {
 		registerComponents({
 			id: 'invites-reply',
 			component: InviteResponseComp
@@ -208,7 +211,7 @@ const AppRegistrations = (): null => {
 			id: CalendarIntegrations.IMPORT_APPOINTMENTS,
 			component: ImportAppointmentsModalComp
 		});
-	}, [calendars, dispatch, newAction]);
+	}, []);
 
 	useEffect(() => {
 		getCalendarGroupsRequest().then((res) => {

@@ -8,6 +8,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 
+import * as getAppointmentHandler from '../../../commons/get-appointment';
 import mockedData from '../../../test/generators';
 import { MailMsg } from '../../../types/integrations';
 import { Invite } from '../../../types/store/invite';
@@ -39,6 +40,19 @@ describe('useFetchInvite', () => {
 
 		expect(result.current.error).toBe('MISSING_APPOINTMENT_ID');
 		expect(result.current.loading).toBe(false);
+	});
+
+	it('is loading from the first render when the mail message has an appointment ID', () => {
+		createSoapAPIInterceptor('GetAppointment', {});
+		const loadingOnEachRender: boolean[] = [];
+
+		renderHook(() => {
+			const result = useFetchInvite(baseMailMsg);
+			loadingOnEachRender.push(result.loading);
+			return result;
+		});
+
+		expect(loadingOnEachRender[0]).toBe(true);
 	});
 
 	it('sets generic error when GetAppointment returns Fault', async () => {
@@ -99,6 +113,37 @@ describe('useFetchInvite', () => {
 			expect(result.current.invite).toEqual(invite);
 			expect(result.current.error).toBeNull();
 			expect(result.current.loading).toBe(false);
+		});
+	});
+
+	describe('when the mail message changes', () => {
+		const mailMsg: MailMsg = { id: '1', flagged: false, invite: [{ comp: [{ apptId: '123' }] }] };
+
+		it('does not fetch the appointment again when the same mail message is modified', async () => {
+			createSoapAPIInterceptor('GetAppointment', { appt: [{ inv: [{ comp: [{}] }] }] });
+			const getAppointment = vi.spyOn(getAppointmentHandler, 'getAppointment');
+			const { result, rerender } = renderHook(({ msg }) => useFetchInvite(msg), {
+				initialProps: { msg: mailMsg }
+			});
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			rerender({ msg: { ...mailMsg, flagged: true } });
+
+			await waitFor(() => expect(result.current.loading).toBe(false));
+			expect(getAppointment).toHaveBeenCalledTimes(1);
+		});
+
+		it('fetches the appointment again when another mail message is displayed', async () => {
+			createSoapAPIInterceptor('GetAppointment', { appt: [{ inv: [{ comp: [{}] }] }] });
+			const getAppointment = vi.spyOn(getAppointmentHandler, 'getAppointment');
+			const { result, rerender } = renderHook(({ msg }) => useFetchInvite(msg), {
+				initialProps: { msg: mailMsg }
+			});
+			await waitFor(() => expect(result.current.loading).toBe(false));
+
+			rerender({ msg: { ...mailMsg, id: '2' } });
+
+			await waitFor(() => expect(getAppointment).toHaveBeenCalledTimes(2));
 		});
 	});
 

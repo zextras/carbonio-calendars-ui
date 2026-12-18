@@ -92,12 +92,9 @@ const InviteReplyPart: FC<InviteReplyPartArguments> = ({ inviteId, message }): R
 		() => getDefaultCalendarFolder(calendarFolders),
 		[calendarFolders]
 	);
-	const [selectedCalendarId, setSelectedCalendarId] = useState<string>(
-		() => defaultCalendarFolder?.id ?? PREFS_DEFAULTS.DEFAULT_CALENDAR_ID
-	);
-	const [activeCalendar, setActiveCalendar] = useState<Folder | null>(
-		() => defaultCalendarFolder ?? null
-	);
+	const [userSelectedCalendar, setUserSelectedCalendar] = useState<Folder | null>(null);
+	const activeCalendar = userSelectedCalendar ?? defaultCalendarFolder ?? null;
+	const selectedCalendarId = activeCalendar?.id ?? PREFS_DEFAULTS.DEFAULT_CALENDAR_ID;
 
 	const exceptId = useMemo((): InstanceExceptionId | undefined => {
 		const messageData = message.invite?.[0]?.comp?.[0];
@@ -225,10 +222,7 @@ const InviteReplyPart: FC<InviteReplyPartArguments> = ({ inviteId, message }): R
 				<Container width="65%" mainAlignment="flex-start">
 					<CalendarSelector
 						calendarId={selectedCalendarId}
-						onCalendarChange={(cal): void => {
-							setActiveCalendar(cal);
-							setSelectedCalendarId(cal.id);
-						}}
+						onCalendarChange={setUserSelectedCalendar}
 						label={t('label.scheduled_in', 'Scheduled in')}
 						excludeTrash
 						allowAllAccounts
