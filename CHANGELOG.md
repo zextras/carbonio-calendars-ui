@@ -1,3 +1,7 @@
+## <small>1.49.2 (2026-12-18)</small>
+
+* fix: [CO-5061] let users edit name and color of a shared calendar they mounted (#966) ([bd50a14](https://github.com/zextras/carbonio-calendars-ui/commit/bd50a14)), closes [#966](https://github.com/zextras/carbonio-calendars-ui/issues/966)
+
 ## <small>1.49.1 (2026-12-01)</small>
 
 * fix: custom repeat modal crashed the editor board with "Invalid time value" ([b2b28d6](https://github.com/zextras/carbonio-calendars-ui/commit/b2b28d6))
