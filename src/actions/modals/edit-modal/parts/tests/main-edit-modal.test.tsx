@@ -64,6 +64,104 @@ describe('MainEditModal', () => {
 		expect(screen.getByText('Edit and share calendar')).toBeVisible();
 	});
 
+	describe('on a shared calendar mounted by the user', () => {
+		const buildMountpoint = (
+			perm: string
+		): ReturnType<typeof generateFolder> & {
+			isLink: true;
+			owner: string;
+		} => ({
+			...generateFolder({ view: FOLDER_VIEW.appointment, perm }),
+			isLink: true as const,
+			owner: 'owner@example.com',
+			reminder: false,
+			broken: false
+		});
+
+		it.each(['r', 'rp', 'rwidx', 'rwidxp'])(
+			'should render the "Edit calendar" title when the share has %s rights (no administer right)',
+			(perm) => {
+				setupTest(
+					<MainEditModalTestWrapper
+						folder={buildMountpoint(perm)}
+						totalAppointments={0}
+						grant={[]}
+					/>,
+					{ store }
+				);
+
+				expect(screen.getByText('Edit calendar')).toBeVisible();
+				expect(screen.queryByText('Edit and share calendar')).not.toBeInTheDocument();
+			}
+		);
+
+		it.each(['rwidxa', 'rwidxap'])(
+			'should render the "Edit and share calendar" title when the share has %s rights',
+			(perm) => {
+				setupTest(
+					<MainEditModalTestWrapper
+						folder={buildMountpoint(perm)}
+						totalAppointments={0}
+						grant={[]}
+					/>,
+					{ store }
+				);
+
+				expect(screen.getByText('Edit and share calendar')).toBeVisible();
+			}
+		);
+
+		it('should not offer any way to manage the shares of a read-only mountpoint, even if it has grants', () => {
+			vi.spyOn(shell, 'useUserSettings').mockReturnValue({
+				...defaultSettings,
+				attrs: { ...defaultSettings.attrs, zimbraPublicSharingEnabled: 'TRUE' }
+			});
+			const grant: Array<Grant> = [
+				{ gt: SHARE_USER_TYPE.USER, perm: 'r', d: 'grantee@example.com' },
+				{ gt: SHARE_USER_TYPE.PUBLIC, perm: 'r' }
+			];
+
+			setupTest(
+				<MainEditModalTestWrapper
+					folder={buildMountpoint('r')}
+					totalAppointments={0}
+					grant={grant}
+				/>,
+				{ store }
+			);
+
+			expect(screen.getByRole('textbox', { name: /Choose a representative name/i })).toBeEnabled();
+			expect(screen.queryByText('Internal sharing')).not.toBeInTheDocument();
+			expect(screen.queryByText('Public sharing')).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Add share' })).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Revoke' })).not.toBeInTheDocument();
+			expect(screen.queryByRole('button', { name: 'Resend' })).not.toBeInTheDocument();
+		});
+
+		it('should rename the mountpoint itself when the share is read-only', async () => {
+			const spy = vi.spyOn(FolderAction, 'folderActionRequest').mockResolvedValue({});
+			const mountpoint = buildMountpoint('r');
+
+			const { user } = setupTest(
+				<MainEditModalTestWrapper folder={mountpoint} totalAppointments={0} grant={[]} />,
+				{ store }
+			);
+
+			const nameInput = screen.getByRole('textbox', { name: /Choose a representative name/i });
+			await user.clear(nameInput);
+			await user.type(nameInput, 'My name for the shared calendar');
+			await user.click(screen.getByRole('button', { name: 'OK' }));
+
+			expect(spy).toHaveBeenCalledTimes(1);
+			expect(spy).toHaveBeenCalledWith({
+				op: FOLDER_OPERATIONS.RENAME,
+				name: 'My name for the shared calendar',
+				id: mountpoint.id
+			});
+		});
+	});
+
 	it('should not render the URL buttons if there is no public access', () => {
 		const folder = generateFolder({ view: FOLDER_VIEW.appointment });
 		const totalAppointments = faker.number.int({ min: 1, max: 100 });
