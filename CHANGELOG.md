@@ -1,3 +1,7 @@
+## <small>1.50.3 (2026-12-18)</small>
+
+* fix: let users edit name and color of a shared calendar they mounted ([4011869](https://github.com/zextras/carbonio-calendars-ui/commit/4011869))
+
 ## <small>1.50.2 (2026-12-16)</small>
 
 * Merge branch 'main' into fix/CO-5020 ([55324c0](https://github.com/zextras/carbonio-calendars-ui/commit/55324c0))
