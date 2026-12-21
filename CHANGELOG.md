@@ -1,3 +1,12 @@
+## <small>1.50.4 (2026-12-21)</small>
+
+* fix(CO-5071): draw the current-time line above the appointments (#963) ([2430799](https://github.com/zextras/carbonio-calendars-ui/commit/2430799)), closes [#963](https://github.com/zextras/carbonio-calendars-ui/issues/963)
+* chore: add release/v1.49.x maintenance branch to semantic-release (#967) ([c7a6b96](https://github.com/zextras/carbonio-calendars-ui/commit/c7a6b96)), closes [#967](https://github.com/zextras/carbonio-calendars-ui/issues/967)
+* chore(deps): lock file maintenance (#948) ([643356f](https://github.com/zextras/carbonio-calendars-ui/commit/643356f)), closes [#948](https://github.com/zextras/carbonio-calendars-ui/issues/948)
+* chore(deps): update dependency @babel/core to v7.29.21 (#969) ([4d0cd78](https://github.com/zextras/carbonio-calendars-ui/commit/4d0cd78)), closes [#969](https://github.com/zextras/carbonio-calendars-ui/issues/969)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.47 (#970) ([a145bd9](https://github.com/zextras/carbonio-calendars-ui/commit/a145bd9)), closes [#970](https://github.com/zextras/carbonio-calendars-ui/issues/970)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.10 (#968) ([c637251](https://github.com/zextras/carbonio-calendars-ui/commit/c637251)), closes [#968](https://github.com/zextras/carbonio-calendars-ui/issues/968)
+
 ## <small>1.50.3 (2026-12-18)</small>
 
 * fix: let users edit name and color of a shared calendar they mounted ([4011869](https://github.com/zextras/carbonio-calendars-ui/commit/4011869))
