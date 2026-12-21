@@ -1,3 +1,7 @@
+## <small>1.49.3 (2026-12-21)</small>
+
+* fix: name shared calendars after the owner email in Find shares ([c22aa44](https://github.com/zextras/carbonio-calendars-ui/commit/c22aa44))
+
 ## <small>1.49.2 (2026-12-18)</small>
 
 * fix: [CO-5061] let users edit name and color of a shared calendar they mounted (#966) ([bd50a14](https://github.com/zextras/carbonio-calendars-ui/commit/bd50a14)), closes [#966](https://github.com/zextras/carbonio-calendars-ui/issues/966)
