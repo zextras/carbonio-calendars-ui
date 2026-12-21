@@ -1,3 +1,7 @@
+## <small>1.50.5 (2026-12-21)</small>
+
+* fix(CO-4824): show the virtual room as a link only for http(s) URLs (#965) ([922429c](https://github.com/zextras/carbonio-calendars-ui/commit/922429c)), closes [#965](https://github.com/zextras/carbonio-calendars-ui/issues/965)
+
 ## <small>1.50.4 (2026-12-21)</small>
 
 * fix(CO-5071): draw the current-time line above the appointments (#963) ([2430799](https://github.com/zextras/carbonio-calendars-ui/commit/2430799)), closes [#963](https://github.com/zextras/carbonio-calendars-ui/issues/963)
