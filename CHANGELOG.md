@@ -1,3 +1,7 @@
+## <small>1.50.6 (2026-12-22)</small>
+
+* fix(CO-4974): stop rebuilding the invite shown in Mails on notifications (#945) ([021865c](https://github.com/zextras/carbonio-calendars-ui/commit/021865c)), closes [#945](https://github.com/zextras/carbonio-calendars-ui/issues/945)
+
 ## <small>1.50.5 (2026-12-21)</small>
 
 * fix(CO-4824): show the virtual room as a link only for http(s) URLs (#965) ([922429c](https://github.com/zextras/carbonio-calendars-ui/commit/922429c)), closes [#965](https://github.com/zextras/carbonio-calendars-ui/issues/965)
