@@ -320,7 +320,7 @@ describe('CalendarSelector', () => {
 			return sharedCalendar;
 		};
 
-		it('shows the Share icon next to the selected calendar when it has been shared with others', () => {
+		it('shows the Shared icon next to the selected calendar when it has been shared with others', () => {
 			setupFoldersStore();
 			const sharedCalendar = addSharedCalendarToUserRoot();
 
@@ -331,7 +331,7 @@ describe('CalendarSelector', () => {
 			expect(screen.getByTestId(TEST_SELECTORS.ICONS.shared)).toBeVisible();
 		});
 
-		it('does not show the Share icon next to the selected calendar when it has not been shared', () => {
+		it('does not show the Shared icon next to the selected calendar when it has not been shared', () => {
 			setupFoldersStore();
 
 			setupTest(
@@ -341,7 +341,7 @@ describe('CalendarSelector', () => {
 			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.shared)).not.toBeInTheDocument();
 		});
 
-		it('shows the Share icon in the dropdown next to a shared calendar', async () => {
+		it('shows the Shared icon in the dropdown next to a shared calendar', async () => {
 			setupFoldersStore();
 			addSharedCalendarToUserRoot();
 
@@ -357,7 +357,7 @@ describe('CalendarSelector', () => {
 			expect(within(dropdown).getByTestId(TEST_SELECTORS.ICONS.shared)).toBeVisible();
 		});
 
-		it('does not show the Share icon next to a calendar shared with the user (a link)', () => {
+		it('shows the Linked icon, not the Shared icon, next to a calendar shared with the user (a link)', () => {
 			setupFoldersStore();
 			const linkedCalendar = mockedData.calendars.getCalendar({
 				id: '14',
@@ -387,6 +387,7 @@ describe('CalendarSelector', () => {
 				<CalendarSelector calendarId={linkedCalendar.id} onCalendarChange={vi.fn()} excludeTrash />
 			);
 
+			expect(screen.getByTestId(TEST_SELECTORS.ICONS.linked)).toBeVisible();
 			expect(screen.queryByTestId(TEST_SELECTORS.ICONS.shared)).not.toBeInTheDocument();
 		});
 	});

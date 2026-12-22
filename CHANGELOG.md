@@ -1,3 +1,48 @@
+## <small>1.50.5 (2026-12-21)</small>
+
+* fix(CO-4824): show the virtual room as a link only for http(s) URLs (#965) ([922429c](https://github.com/zextras/carbonio-calendars-ui/commit/922429c)), closes [#965](https://github.com/zextras/carbonio-calendars-ui/issues/965)
+
+## <small>1.50.4 (2026-12-21)</small>
+
+* fix(CO-5071): draw the current-time line above the appointments (#963) ([2430799](https://github.com/zextras/carbonio-calendars-ui/commit/2430799)), closes [#963](https://github.com/zextras/carbonio-calendars-ui/issues/963)
+* chore: add release/v1.49.x maintenance branch to semantic-release (#967) ([c7a6b96](https://github.com/zextras/carbonio-calendars-ui/commit/c7a6b96)), closes [#967](https://github.com/zextras/carbonio-calendars-ui/issues/967)
+* chore(deps): lock file maintenance (#948) ([643356f](https://github.com/zextras/carbonio-calendars-ui/commit/643356f)), closes [#948](https://github.com/zextras/carbonio-calendars-ui/issues/948)
+* chore(deps): update dependency @babel/core to v7.29.21 (#969) ([4d0cd78](https://github.com/zextras/carbonio-calendars-ui/commit/4d0cd78)), closes [#969](https://github.com/zextras/carbonio-calendars-ui/issues/969)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.47 (#970) ([a145bd9](https://github.com/zextras/carbonio-calendars-ui/commit/a145bd9)), closes [#970](https://github.com/zextras/carbonio-calendars-ui/issues/970)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.10 (#968) ([c637251](https://github.com/zextras/carbonio-calendars-ui/commit/c637251)), closes [#968](https://github.com/zextras/carbonio-calendars-ui/issues/968)
+
+## <small>1.50.3 (2026-12-18)</small>
+
+* fix: let users edit name and color of a shared calendar they mounted ([4011869](https://github.com/zextras/carbonio-calendars-ui/commit/4011869))
+
+## <small>1.50.2 (2026-12-16)</small>
+
+* Merge branch 'main' into fix/CO-5020 ([55324c0](https://github.com/zextras/carbonio-calendars-ui/commit/55324c0))
+* Merge pull request #952 from zextras/fix/CO-5020 ([58aed4b](https://github.com/zextras/carbonio-calendars-ui/commit/58aed4b)), closes [#952](https://github.com/zextras/carbonio-calendars-ui/issues/952)
+* refactor(CO-5020): use Array.prototype.map for the shared calendars ([cbe397a](https://github.com/zextras/carbonio-calendars-ui/commit/cbe397a))
+* fix(CO-5020): keep every checked calendar after filtering by owner in Find shares ([cd327fb](https://github.com/zextras/carbonio-calendars-ui/commit/cd327fb))
+* fix(CO-5020): name shared calendars after the owner email when the owner has no display name ([20b603a](https://github.com/zextras/carbonio-calendars-ui/commit/20b603a))
+
+## <small>1.50.1 (2026-12-16)</small>
+
+* fix(CO-5037): create a new appointment only once when Save or Send is clicked again before the respo ([2d776c8](https://github.com/zextras/carbonio-calendars-ui/commit/2d776c8)), closes [#949](https://github.com/zextras/carbonio-calendars-ui/issues/949)
+* chore(deps): update babel to v7.29.20 (#951) ([8e68829](https://github.com/zextras/carbonio-calendars-ui/commit/8e68829)), closes [#951](https://github.com/zextras/carbonio-calendars-ui/issues/951)
+* chore(deps): update dependency @testing-library/user-event to v14.6.15 (#953) ([1a9cd69](https://github.com/zextras/carbonio-calendars-ui/commit/1a9cd69)), closes [#953](https://github.com/zextras/carbonio-calendars-ui/issues/953)
+* chore(deps): update dependency @types/react to v18.3.33 (#954) ([a65f7ea](https://github.com/zextras/carbonio-calendars-ui/commit/a65f7ea)), closes [#954](https://github.com/zextras/carbonio-calendars-ui/issues/954)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.43 (#956) ([2852c92](https://github.com/zextras/carbonio-calendars-ui/commit/2852c92)), closes [#956](https://github.com/zextras/carbonio-calendars-ui/issues/956)
+* chore(deps): update dependency @zextras/carbonio-ui-sdk to v2.5.0 (#957) ([b55f835](https://github.com/zextras/carbonio-calendars-ui/commit/b55f835)), closes [#957](https://github.com/zextras/carbonio-calendars-ui/issues/957)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.8 (#950) ([e14a0e8](https://github.com/zextras/carbonio-calendars-ui/commit/e14a0e8)), closes [#950](https://github.com/zextras/carbonio-calendars-ui/issues/950)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.9 (#955) ([8c6b5a4](https://github.com/zextras/carbonio-calendars-ui/commit/8c6b5a4)), closes [#955](https://github.com/zextras/carbonio-calendars-ui/issues/955)
+
+## 1.50.0 (2026-12-14)
+
+* feat(CO-4920): restore the arrow share icons and single-line calendar names (#947) ([c3bd1e8](https://github.com/zextras/carbonio-calendars-ui/commit/c3bd1e8)), closes [#947](https://github.com/zextras/carbonio-calendars-ui/issues/947)
+* chore(deps): lock file maintenance (#946) ([8a8f283](https://github.com/zextras/carbonio-calendars-ui/commit/8a8f283)), closes [#946](https://github.com/zextras/carbonio-calendars-ui/issues/946)
+* chore(deps): update babel to v7.29.17 (#941) ([13cbbbf](https://github.com/zextras/carbonio-calendars-ui/commit/13cbbbf)), closes [#941](https://github.com/zextras/carbonio-calendars-ui/issues/941)
+* chore(deps): update dependency @types/lodash to v4.17.28 (#942) ([4acdf9a](https://github.com/zextras/carbonio-calendars-ui/commit/4acdf9a)), closes [#942](https://github.com/zextras/carbonio-calendars-ui/issues/942)
+* chore(deps): update dependency @zextras/carbonio-search-ui to v0.1.37 (#943) ([60a2ef6](https://github.com/zextras/carbonio-calendars-ui/commit/60a2ef6)), closes [#943](https://github.com/zextras/carbonio-calendars-ui/issues/943)
+* chore(deps): update dependency zextras/jenkins-lib-common to v5.6.2 (#940) ([cc264db](https://github.com/zextras/carbonio-calendars-ui/commit/cc264db)), closes [#940](https://github.com/zextras/carbonio-calendars-ui/issues/940)
+
 ## <small>1.49.1 (2026-12-01)</small>
 
 * fix: custom repeat modal crashed the editor board with "Invalid time value" ([b2b28d6](https://github.com/zextras/carbonio-calendars-ui/commit/b2b28d6))

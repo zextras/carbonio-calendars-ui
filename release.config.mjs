@@ -8,7 +8,7 @@
  * @type {import('semantic-release').GlobalConfig}
  */
 export default {
-	branches: ['main'],
+	branches: [{ name: 'release/v1.49.x', range: '1.49.x' }, 'main'],
 	plugins: [
 		[
 			'@semantic-release/commit-analyzer',

@@ -184,6 +184,11 @@ export const selectEditorIsNew =
 	(state: RootState): Editor['isNew'] =>
 		state?.editor?.editors?.[id]?.isNew;
 
+export const selectEditorIsSaving =
+	(id: string) =>
+	(state: RootState): boolean =>
+		!!state?.editor?.saving?.[id];
+
 export const selectEditorInviteId =
 	(id: string) =>
 	(state: RootState): Editor['inviteId'] =>
