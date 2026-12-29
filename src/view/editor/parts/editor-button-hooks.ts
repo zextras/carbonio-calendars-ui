@@ -3,12 +3,16 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-only
  */
-import { useMemo } from 'react';
+import { RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { ButtonProps } from '@zextras/carbonio-design-system';
 import { useTranslation } from 'react-i18next';
+import { useStore } from 'react-redux';
 
+import { RootState } from 'store/redux';
 import { useAppSelector } from 'store/redux/hooks';
 import {
+	selectEditorIsSaving,
 	selectEditorTitle,
 	selectEditorDisabled,
 	selectEditorMeetingRoom,
@@ -115,4 +119,43 @@ export const useEditorSendButtonState = (
 		}
 	}
 	return { isDisabled, tooltip };
+};
+
+export type EditorButtonSavingState = {
+	isSaving: boolean;
+	buttonRef: RefObject<HTMLElement>;
+	onClickKeepingFocus: NonNullable<ButtonProps['onClick']>;
+};
+
+// Save and Send are disabled while the request is pending, and a disabled button loses the keyboard focus:
+// it goes back to the button pressed with the keyboard (a click with detail 0) once the request answers
+export const useEditorButtonSavingState = (
+	editorId: string,
+	onClick: () => void
+): EditorButtonSavingState => {
+	const isSaving = useAppSelector(selectEditorIsSaving(editorId));
+	const buttonRef = useRef<HTMLElement>(null);
+	const hadFocus = useRef(false);
+	const store = useStore<RootState>();
+
+	const onClickKeepingFocus = useCallback<NonNullable<ButtonProps['onClick']>>(
+		(event) => {
+			const pressedWithKeyboard =
+				event.detail === 0 && !!buttonRef.current?.contains(document.activeElement);
+			onClick();
+			// a click that opened a dialog instead of saving has no focus to give back
+			hadFocus.current = pressedWithKeyboard && selectEditorIsSaving(editorId)(store.getState());
+		},
+		[editorId, onClick, store]
+	);
+
+	useEffect(() => {
+		if (isSaving || !hadFocus.current) return;
+		hadFocus.current = false;
+		if (document.activeElement === document.body) {
+			buttonRef.current?.querySelector('button')?.focus();
+		}
+	}, [isSaving]);
+
+	return { isSaving, buttonRef, onClickKeepingFocus };
 };

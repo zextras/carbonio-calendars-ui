@@ -7,10 +7,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button, Container, Input, Modal, Tooltip } from '@zextras/carbonio-design-system';
 import { t } from '@zextras/carbonio-shell-ui';
-import { $getNodeByKey, $getSelection, $isNodeSelection, type LexicalEditor } from 'lexical';
+import { $getNodeByKey, type LexicalEditor } from 'lexical';
 
 import { INSERT_INLINE_IMAGE_COMMAND } from './image-plugin';
-import { $isImageNode } from './nodes/image-node';
+import { $getSelectedImageNode, $isImageNode, type ImageNode } from './nodes/image-node';
 import { type ImageDimension } from './nodes/image-types';
 
 type ImageModalProps = {
@@ -19,9 +19,42 @@ type ImageModalProps = {
 	onClose: () => void;
 };
 
-/** Turns a stored {@link ImageDimension} into the string shown in the input. */
-function dimensionToInput(value: ImageDimension): string {
-	return value === 'inherit' ? '' : String(value);
+type Dimensions = {
+	width: ImageDimension;
+	height: ImageDimension;
+};
+
+/** A dimension of the edited image and the text its input was pre-filled with. */
+type InitialDimension = {
+	value: ImageDimension;
+	input: string;
+};
+
+type InitialDimensions = {
+	width: InitialDimension;
+	height: InitialDimension;
+};
+
+/**
+ * Pre-fills the input of a stored {@link ImageDimension}; an 'inherit' dimension
+ * shows the size the image is currently rendered with.
+ */
+function initialDimension(
+	value: ImageDimension,
+	renderedSize: number | undefined
+): InitialDimension {
+	if (value !== 'inherit') {
+		return { value, input: String(value) };
+	}
+	return { value, input: renderedSize ? String(renderedSize) : '' };
+}
+
+function readInitialDimensions(editor: LexicalEditor, imageNode: ImageNode): InitialDimensions {
+	const rendered = editor.getElementByKey(imageNode.getKey())?.querySelector('img');
+	return {
+		width: initialDimension(imageNode.getWidth(), rendered?.clientWidth),
+		height: initialDimension(imageNode.getHeight(), rendered?.clientHeight)
+	};
 }
 
 /** Turns the input text back into an {@link ImageDimension} (empty/invalid -> 'inherit'). */
@@ -34,6 +67,30 @@ function inputToDimension(value: string): ImageDimension {
 	return Number.isFinite(parsed) && parsed > 0 ? parsed : 'inherit';
 }
 
+/** Whether the source embeds the image data (a dropped or pasted image file). */
+function isEmbeddedSource(src: string): boolean {
+	return src.startsWith('data:');
+}
+
+/**
+ * Dimensions saved for the inputs. While both inputs still hold their pre-filled
+ * text the image keeps its own dimensions: saving the dialog (e.g. to change the
+ * alternative text) must not pin an image sized by the browser to the size it
+ * happens to be rendered with. Once either input changes both are saved as
+ * shown, so that the side left untouched after unlocking the ratio keeps the
+ * value displayed instead of going back to the browser's choice.
+ */
+function toDimensions(
+	width: string,
+	height: string,
+	initial: InitialDimensions | null
+): Dimensions {
+	if (initial?.width.input === width && initial.height.input === height) {
+		return { width: initial.width.value, height: initial.height.value };
+	}
+	return { width: inputToDimension(width), height: inputToDimension(height) };
+}
+
 /** Width/height ratio of the given input values, or `null` if either is not a positive number. */
 function ratioOf(width: string, height: string): number | null {
 	const w = Number(width);
@@ -44,7 +101,8 @@ function ratioOf(width: string, height: string): number | null {
 /**
  * Modal "Insert/Edit Image" dialog: it collects the image source URL, the
  * alternative description and the width/height. When a single image node is
- * selected the fields are pre-filled so the same dialog edits it in place;
+ * selected the fields are pre-filled so the same dialog edits it in place (the
+ * width/height of an image without explicit size show its rendered size);
  * otherwise a brand-new image is inserted at the caret.
  *
  * The width/height fields can be kept proportional through the aspect-ratio
@@ -53,14 +111,20 @@ function ratioOf(width: string, height: string): number | null {
  * ratio captured when the dialog opened or the lock was last engaged. The
  * fallback is captured rather than recomputed per keystroke, otherwise clearing
  * or partially typing a value would make the ratio drift.
+ *
+ * The source of an embedded image (a `data:` URI, as big as the image itself)
+ * is not shown: the source field stays empty, which keeps the image, unless an
+ * address is entered to replace it.
  */
 export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JSX.Element => {
 	const [src, setSrc] = useState('');
+	const [embeddedSrc, setEmbeddedSrc] = useState<string | null>(null);
 	const [altText, setAltText] = useState('');
 	const [width, setWidth] = useState('');
 	const [height, setHeight] = useState('');
 	const [locked, setLocked] = useState(true);
 	const editImageKey = useRef<string | null>(null);
+	const initialDimensions = useRef<InitialDimensions | null>(null);
 	const naturalRatio = useRef<number | null>(null);
 	const fallbackRatio = useRef<number | null>(null);
 
@@ -70,27 +134,16 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 		}
 		naturalRatio.current = null;
 		editor.getEditorState().read(() => {
-			const selection = $getSelection();
-			editImageKey.current = null;
-			let nextSrc = '';
-			let nextAlt = '';
-			let nextWidth = '';
-			let nextHeight = '';
-
-			if ($isNodeSelection(selection)) {
-				const nodes = selection.getNodes();
-				const imageNode = nodes.length === 1 && $isImageNode(nodes[0]) ? nodes[0] : null;
-				if (imageNode) {
-					editImageKey.current = imageNode.getKey();
-					nextSrc = imageNode.getSrc();
-					nextAlt = imageNode.getAltText();
-					nextWidth = dimensionToInput(imageNode.getWidth());
-					nextHeight = dimensionToInput(imageNode.getHeight());
-				}
-			}
-
-			setSrc(nextSrc);
-			setAltText(nextAlt);
+			const imageNode = $getSelectedImageNode();
+			editImageKey.current = imageNode?.getKey() ?? null;
+			initialDimensions.current = imageNode ? readInitialDimensions(editor, imageNode) : null;
+			const nextWidth = initialDimensions.current?.width.input ?? '';
+			const nextHeight = initialDimensions.current?.height.input ?? '';
+			const nextSrc = imageNode?.getSrc() ?? '';
+			const isEmbedded = isEmbeddedSource(nextSrc);
+			setSrc(isEmbedded ? '' : nextSrc);
+			setEmbeddedSrc(isEmbedded ? nextSrc : null);
+			setAltText(imageNode?.getAltText() ?? '');
 			setWidth(nextWidth);
 			setHeight(nextHeight);
 			fallbackRatio.current = ratioOf(nextWidth, nextHeight);
@@ -98,8 +151,11 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 		setLocked(true);
 	}, [editor, open]);
 
+	// The source applied on save: the embedded one is kept while no other is entered
+	const effectiveSrc = src || embeddedSrc || '';
+
 	useEffect(() => {
-		if (!open || !src) {
+		if (!open || !effectiveSrc) {
 			return undefined;
 		}
 		let cancelled = false;
@@ -114,11 +170,11 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 				setHeight((prev) => (prev === '' ? String(image.naturalHeight) : prev));
 			}
 		};
-		image.src = src;
+		image.src = effectiveSrc;
 		return (): void => {
 			cancelled = true;
 		};
-	}, [open, src]);
+	}, [open, effectiveSrc]);
 
 	const currentRatio = useCallback(
 		(): number | null => naturalRatio.current ?? fallbackRatio.current,
@@ -165,31 +221,34 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 	);
 
 	const onConfirm = useCallback(() => {
-		if (!src) {
+		if (!effectiveSrc) {
 			return;
 		}
-		const nextWidth = inputToDimension(width);
-		const nextHeight = inputToDimension(height);
+		const { width: nextWidth, height: nextHeight } = toDimensions(
+			width,
+			height,
+			initialDimensions.current
+		);
 		const key = editImageKey.current;
 		if (key) {
 			editor.update(() => {
 				const node = $getNodeByKey(key);
 				if ($isImageNode(node)) {
-					node.setSrc(src);
+					node.setSrc(effectiveSrc);
 					node.setAltText(altText);
 					node.setWidthAndHeight(nextWidth, nextHeight);
 				}
 			});
 		} else {
 			editor.dispatchCommand(INSERT_INLINE_IMAGE_COMMAND, {
-				src,
+				src: effectiveSrc,
 				altText,
 				width: nextWidth,
 				height: nextHeight
 			});
 		}
 		onClose();
-	}, [altText, editor, height, onClose, src, width]);
+	}, [altText, editor, effectiveSrc, height, onClose, width]);
 
 	const lockLabel = locked
 		? t('lexical-label.unlock_aspect_ratio', 'Unlock aspect ratio')
@@ -203,7 +262,7 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 			onClose={onClose}
 			onConfirm={onConfirm}
 			confirmLabel={t('label.save', 'Save')}
-			confirmDisabled={!src}
+			confirmDisabled={!effectiveSrc}
 			onSecondaryAction={onClose}
 			secondaryActionLabel={t('label.cancel', 'Cancel')}
 			showCloseIcon
@@ -218,6 +277,14 @@ export const ImageModal = ({ editor, open, onClose }: ImageModalProps): React.JS
 					label={t('lexical-label.image_source', 'Source')}
 					value={src}
 					onChange={(ev: React.ChangeEvent<HTMLInputElement>): void => setSrc(ev.target.value)}
+					description={
+						embeddedSrc && !src
+							? t(
+									'lexical-label.image_source_embedded',
+									'Embedded image: enter an address to replace it'
+								)
+							: undefined
+					}
 					background="gray5"
 				/>
 				<Input

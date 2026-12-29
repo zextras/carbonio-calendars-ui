@@ -10,6 +10,7 @@ import { Text, Tooltip } from '@zextras/carbonio-design-system';
 import { useTranslation } from 'react-i18next';
 
 import { IconWithLabel } from './icon-with-label';
+import { isHttpUrl } from '../../../utils/url';
 import { useResources } from '../hooks/use-resources';
 import { Invite } from 'types/store/invite';
 
@@ -48,13 +49,19 @@ export const EventDetails: FC<EventDetailsProps> = ({ invite }): ReactElement | 
 
 			{virtualRoom?.roomName && virtualRoom?.roomLink && (
 				<IconWithLabel icon="VideoOutline" tooltipLabel={t('tooltip.virtual_room', 'Virtual room')}>
-					<Tooltip placement="right" label={virtualRoom.roomLink}>
-						<LinkText color="gray1" size="medium" overflow="break-word">
-							<a href={virtualRoom.roomLink} target="_blank" rel="noreferrer">
-								{virtualRoom.roomName}
-							</a>
-						</LinkText>
-					</Tooltip>
+					{isHttpUrl(virtualRoom.roomLink) ? (
+						<Tooltip placement="right" label={virtualRoom.roomLink}>
+							<LinkText color="gray1" size="medium" overflow="break-word">
+								<a href={virtualRoom.roomLink} target="_blank" rel="noreferrer">
+									{virtualRoom.roomName}
+								</a>
+							</LinkText>
+						</Tooltip>
+					) : (
+						<Text color="gray1" size="medium" overflow="break-word">
+							{virtualRoom.roomName}
+						</Text>
+					)}
 				</IconWithLabel>
 			)}
 

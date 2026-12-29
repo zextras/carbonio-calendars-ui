@@ -29,6 +29,7 @@ import {
 	editSenderReducer,
 	editTitleReducer,
 	newEditorReducer,
+	setEditorSavingReducer,
 	updateEditorReducer
 } from './editor-reducers';
 
@@ -71,7 +72,8 @@ const makeEditor = (overrides: Partial<Editor> = {}): Editor => ({
 const makeState = (editor: Editor, originalOverrides: Partial<Editor> = {}): EditorSlice => ({
 	status: 'idle',
 	editors: { [editor.id]: { ...editor } },
-	originalEditors: { [editor.id]: { ...editor, ...originalOverrides } }
+	originalEditors: { [editor.id]: { ...editor, ...originalOverrides } },
+	saving: {}
 });
 
 // Produces a PayloadAction-shaped object without requiring RTK imports in tests.
@@ -80,7 +82,7 @@ const act = <T>(payload: T): PayloadAction<T> =>
 
 describe('newEditorReducer', () => {
 	it('stores the editor in both editors and originalEditors', () => {
-		const state: EditorSlice = { status: 'idle', editors: {}, originalEditors: {} };
+		const state: EditorSlice = { status: 'idle', editors: {}, originalEditors: {}, saving: {} };
 		const editor = makeEditor();
 		newEditorReducer(state, act(editor));
 		expect(state.editors[EDITOR_ID]).toEqual({ ...editor, isDirty: false });
@@ -88,7 +90,7 @@ describe('newEditorReducer', () => {
 	});
 
 	it('forces isDirty to false regardless of the incoming value', () => {
-		const state: EditorSlice = { status: 'idle', editors: {}, originalEditors: {} };
+		const state: EditorSlice = { status: 'idle', editors: {}, originalEditors: {}, saving: {} };
 		const editor = makeEditor({ isDirty: true });
 		newEditorReducer(state, act(editor));
 		expect(state.editors[EDITOR_ID].isDirty).toBe(false);
@@ -144,7 +146,8 @@ describe('editTitleReducer', () => {
 		const state: EditorSlice = {
 			status: 'idle',
 			editors: { [EDITOR_ID]: { ...editor } },
-			originalEditors: {}
+			originalEditors: {},
+			saving: {}
 		};
 		editTitleReducer(state, act({ id: EDITOR_ID, title: 'New' }));
 		expect(state.editors[EDITOR_ID].isDirty).toBe(true);
@@ -863,5 +866,17 @@ describe('isDirty ignores metadata fields', () => {
 			})
 		);
 		expect(state.editors[EDITOR_ID].isDirty).toBe(false);
+	});
+});
+
+describe('setEditorSavingReducer', () => {
+	it('marks the editor as saving and clears it when the request answers', () => {
+		const state = makeState(makeEditor());
+
+		setEditorSavingReducer(state, act({ id: EDITOR_ID, saving: true }));
+		expect(state.saving[EDITOR_ID]).toBe(true);
+
+		setEditorSavingReducer(state, act({ id: EDITOR_ID, saving: false }));
+		expect(state.saving).not.toHaveProperty(EDITOR_ID);
 	});
 });

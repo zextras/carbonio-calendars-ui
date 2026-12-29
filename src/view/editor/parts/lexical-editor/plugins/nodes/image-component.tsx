@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
+import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -14,7 +15,6 @@ import {
 	$isNodeSelection,
 	CLICK_COMMAND,
 	COMMAND_PRIORITY_LOW,
-	DRAGSTART_COMMAND,
 	KEY_BACKSPACE_COMMAND,
 	KEY_DELETE_COMMAND,
 	type NodeKey
@@ -37,9 +37,25 @@ function dimensionToStyle(value: ImageDimension): number | undefined {
 }
 
 /**
+ * Inline style of the rendered image. With both dimensions set, the height
+ * follows their ratio instead of being fixed: a fixed height would distort the
+ * image once `max-width: 100%` caps its width in a narrow editor.
+ */
+function imageStyle(width: ImageDimension, height: ImageDimension): React.CSSProperties {
+	if (width !== 'inherit' && height !== 'inherit') {
+		return { width, height: 'auto', aspectRatio: `${width} / ${height}`, maxWidth: '100%' };
+	}
+	return { width: dimensionToStyle(width), height: dimensionToStyle(height), maxWidth: '100%' };
+}
+
+/**
  * React view for an image node. Makes the image selectable (click to select,
  * Delete/Backspace to remove) and, while selected, renders the
  * {@link ImageResizer} drag handles.
+ *
+ * While the editor is editable the image is natively draggable, so that it can
+ * be moved to another position of the description; the drag and the drop are
+ * handled by the `ImagePlugin`.
  *
  * Resize is committed back to the node through the `onResize` callback provided
  * by the node's `decorate()`, so this component does not depend on the node
@@ -101,24 +117,14 @@ export const ImageComponent = ({
 					},
 					COMMAND_PRIORITY_LOW
 				),
-				editor.registerCommand(
-					DRAGSTART_COMMAND,
-					(event: DragEvent) => {
-						if (event.target === imageRef.current) {
-							event.preventDefault();
-							return true;
-						}
-						return false;
-					},
-					COMMAND_PRIORITY_LOW
-				),
 				editor.registerCommand(KEY_DELETE_COMMAND, onDelete, COMMAND_PRIORITY_LOW),
 				editor.registerCommand(KEY_BACKSPACE_COMMAND, onDelete, COMMAND_PRIORITY_LOW)
 			),
 		[clearSelection, editor, isSelected, onDelete, setSelected]
 	);
 
-	const resizable = isSelected && editor.isEditable();
+	const isEditable = useLexicalEditable();
+	const resizable = isSelected && isEditable;
 
 	return (
 		<span className={`cal-lexical-image-wrapper${isSelected ? ' cal-lexical-image-selected' : ''}`}>
@@ -126,13 +132,9 @@ export const ImageComponent = ({
 				ref={imageRef}
 				src={src}
 				alt={altText}
-				draggable={false}
+				draggable={isEditable}
 				onDoubleClick={onDoubleClick}
-				style={{
-					width: dimensionToStyle(width),
-					height: dimensionToStyle(height),
-					maxWidth: '100%'
-				}}
+				style={imageStyle(width, height)}
 			/>
 			{resizable && (
 				<ImageResizer

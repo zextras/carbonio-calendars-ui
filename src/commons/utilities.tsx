@@ -46,6 +46,28 @@ export const isMainRootChild = (item: { id: string }): boolean => {
 	return root?.id === FOLDERS.USER_ROOT;
 };
 
+/**
+ * Whether the item is a shared calendar mounted in the user's own mailbox. Its name, color and
+ * flags belong to the user's mountpoint, not to the owner's calendar, so changing them does not
+ * depend on the permission granted on the share. Mountpoints inside a shared calendar and in
+ * shared accounts (including the shared account roots) are excluded: they belong to someone else.
+ */
+export const isOwnMountpoint = (item: {
+	id: string;
+	isLink?: boolean;
+	absFolderPath?: string;
+}): boolean => !!item.isLink && isMainRootChild(item) && !isLinkChild(item);
+
+/**
+ * Whether the user can manage the internal sharing of a calendar. On a calendar shared with the
+ * user, resharing requires the administer ("a") right.
+ */
+export const canManageCalendarSharing = (folder: {
+	isLink?: boolean;
+	owner?: string;
+	perm?: string;
+}): boolean => !(folder.isLink && folder.owner) || /a/.test(folder.perm ?? '');
+
 export const isDelegatedAccountFolder = (item: { id: string }): boolean => {
 	const rootAccountId = getRootAccountId(item.id);
 	const root = getRoot(rootAccountId ?? FOLDERS.USER_ROOT);

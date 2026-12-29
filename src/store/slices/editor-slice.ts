@@ -27,13 +27,15 @@ import {
 	newEditorReducer,
 	editSenderReducer,
 	editEditorMeetingRoomReducer,
-	editEditorEquipmentReducer
+	editEditorEquipmentReducer,
+	setEditorSavingReducer
 } from '../reducers/editor-reducers';
 
 const initialState: EditorSlice = {
 	status: 'idle',
 	editors: {},
-	originalEditors: {}
+	originalEditors: {},
+	saving: {}
 };
 
 export const editorSlice = createSlice({
@@ -60,7 +62,8 @@ export const editorSlice = createSlice({
 		editEditorTimezone: editEditorTimezoneReducer,
 		editEditorReminder: editEditorReminderReducer,
 		editEditorRecurrence: editEditorRecurrenceReducer,
-		updateEditor: updateEditorReducer
+		updateEditor: updateEditorReducer,
+		setEditorSaving: setEditorSavingReducer
 	}
 });
 
@@ -85,7 +88,8 @@ export const {
 	editEditorTimezone,
 	editEditorReminder,
 	editEditorRecurrence,
-	updateEditor
+	updateEditor,
+	setEditorSaving
 } = editorSlice.actions;
 
 export default editorSlice.reducer;

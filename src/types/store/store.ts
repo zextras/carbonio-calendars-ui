@@ -48,4 +48,6 @@ export type EditorSlice = {
 	status: string;
 	editors: Record<string, Editor>;
 	originalEditors: Record<string, Editor>;
+	// editors whose create or modify request (Save, Send) has not answered yet
+	saving: Record<string, boolean>;
 };

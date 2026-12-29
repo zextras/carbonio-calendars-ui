@@ -37,7 +37,7 @@ import { GranteeChip } from './grantee-chip';
 import { ShareCalendarUrls } from './share-calendar-urls';
 import { CalendarColorPicker, resolveCalendarColorHex } from 'commons/calendar-color-picker';
 import { useEditModalContext } from 'commons/edit-modal-context';
-import { isCaldavChild } from 'commons/utilities';
+import { canManageCalendarSharing, isCaldavChild } from 'commons/utilities';
 import { FOLDER_OPERATIONS } from 'constants/api';
 import { PUBLIC_SHARE_ZID, SHARE_USER_TYPE } from 'constants/index';
 import { folderAction } from 'store/actions/calendar-actions';
@@ -255,7 +255,11 @@ export const MainEditModal: FC<MainEditModalProps> = ({ folder, totalAppointment
 		[setModal, setActiveGrant]
 	);
 
-	const title = useMemo(() => t('action.edit_and_share_calendar', 'Edit and share calendar'), [t]);
+	const canManageInternalSharing = canManageCalendarSharing(folder);
+
+	const title = canManageInternalSharing
+		? t('action.edit_and_share_calendar', 'Edit and share calendar')
+		: t('action.edit_calendar', 'Edit calendar');
 
 	const placeholder = useMemo(
 		() => `${t('label.choose_representative_name', 'Choose a representative name')}*`,
@@ -267,9 +271,6 @@ export const MainEditModal: FC<MainEditModalProps> = ({ folder, totalAppointment
 		const isReadOnly = folder.perm && !/w/.test(folder.perm);
 		return caldavChild && isReadOnly;
 	}, [folder]);
-
-	// On a calendar shared with the user, resharing requires the administer ("a") right
-	const canManageInternalSharing = !(folder.isLink && folder.owner) || /a/.test(folder.perm ?? '');
 
 	const calendarNameInputRef = useRef<HTMLInputElement>(null);
 	const isCalendarNameEditable = !isCaldavChildReadOnly && !hasId(folder, FOLDERS.CALENDAR);

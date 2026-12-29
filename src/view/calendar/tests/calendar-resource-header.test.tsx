@@ -11,6 +11,8 @@ import { screen } from '@testing-library/react';
 import { CalendarResourceHeader } from '../calendar-resource-header';
 import { CALENDARS_STANDARD_COLORS } from '../../../constants/calendar';
 import { setupTest } from '@test-setup';
+import { generateFolder } from '@test-utils/folders/folders-generator';
+import { populateFoldersStore } from '@test-utils/store/folders';
 
 describe('CalendarResourceHeader', () => {
 	it('renders the resource label', () => {
@@ -35,6 +37,26 @@ describe('CalendarResourceHeader', () => {
 		);
 
 		expect(screen.getByTestId('icon: SharedCalendar')).toBeVisible();
+	});
+
+	it('renders the Linked icon for a calendar shared with the user', () => {
+		const linkedCalendar = generateFolder({
+			view: 'appointment',
+			id: 'cal-a',
+			name: 'Calendar A',
+			isLink: true
+		});
+		populateFoldersStore({ customFolders: [linkedCalendar] });
+
+		setupTest(
+			<CalendarResourceHeader
+				index={0}
+				label="Calendar A"
+				resource={{ id: 'cal-a', title: 'Calendar A', color: 1, icon: 'SharedCalendar' }}
+			/>
+		);
+
+		expect(screen.getByTestId('icon: Linked')).toBeVisible();
 	});
 
 	it("sets the resource's color as CSS variables on the closest .rbc-time-header-content ancestor", () => {

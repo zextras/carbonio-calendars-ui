@@ -303,4 +303,58 @@ describe('useEventActions', () => {
 			);
 		});
 	});
+
+	describe('print action', () => {
+		const single = { resource: { calendar: { id: '55' }, isRecurrent: false } } as EventType;
+		const occurrence = { resource: { calendar: { id: '55' }, isRecurrent: true } } as EventType;
+		const trashed = { resource: { calendar: { id: '3' }, isRecurrent: false } } as EventType;
+
+		const ids = (actions: Array<AppointmentActionsItems>): Array<string> =>
+			actions.map((action) => action.id);
+
+		it('should come before show original for a single appointment', () => {
+			const { result } = setupHook(useEventActions, {
+				initialProps: [{ event: single }]
+			});
+
+			const actionIds = ids(result.current as InstanceActionsItems);
+			expect(actionIds[actionIds.indexOf(EVENT_ACTIONS.SHOW_ORIGINAL) - 1]).toBe(
+				EVENT_ACTIONS.PRINT
+			);
+		});
+
+		it('should be in the instance submenu only for an occurrence of a series', () => {
+			const { result } = setupHook(useEventActions, {
+				initialProps: [{ event: occurrence }]
+			});
+
+			const [instanceMenu, seriesMenu] = result.current as SeriesActionsItems;
+			const instanceIds = ids(instanceMenu.items);
+			expect(instanceIds[instanceIds.indexOf(EVENT_ACTIONS.SHOW_ORIGINAL) - 1]).toBe(
+				EVENT_ACTIONS.PRINT
+			);
+			expect(ids(seriesMenu.items)).not.toContain(EVENT_ACTIONS.PRINT);
+		});
+
+		it('should not be offered for an appointment in trash, as in mails', () => {
+			const { result } = setupHook(useEventActions, {
+				initialProps: [{ event: trashed }]
+			});
+
+			const actionIds = ids(result.current as InstanceActionsItems);
+			expect(actionIds).toContain(EVENT_ACTIONS.SHOW_ORIGINAL);
+			expect(actionIds).not.toContain(EVENT_ACTIONS.PRINT);
+		});
+
+		it('should be enabled and labelled print', () => {
+			const { result } = setupHook(useEventActions, {
+				initialProps: [{ event: single }]
+			});
+
+			const print = getActionByName(result.current as InstanceActionsItems, EVENT_ACTIONS.PRINT);
+			expect(print).toEqual(
+				expect.objectContaining({ icon: 'PrinterOutline', label: 'action.print', disabled: false })
+			);
+		});
+	});
 });

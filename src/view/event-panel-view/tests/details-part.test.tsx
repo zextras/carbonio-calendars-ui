@@ -185,6 +185,7 @@ describe('title-row', () => {
 		);
 
 		expect(screen.queryByTestId('icon: Calendar2')).not.toBeInTheDocument();
+		expect(screen.getByTestId('icon: Linked')).toBeVisible();
 		await user.hover(screen.getByTestId('icon: SharedCalendar'));
 		act(() => {
 			vi.advanceTimersByTime(3000);

@@ -8,7 +8,7 @@ import { combineReducers } from 'redux';
 
 import { reducers } from '../../store/redux';
 import { Editor } from '../../types/editor';
-import { onSend } from '../editor-save-send-fns';
+import { onSave, onSend } from '../editor-save-send-fns';
 import { createSoapAPIInterceptor } from '@test-utils/network/msw/create-api-interceptor';
 import { generateSendToDistributionListDeniedResponseBody } from 'test/generators/utils';
 
@@ -40,5 +40,18 @@ describe('onSend for a new appointment', () => {
 
 		expect(result.response).toBeUndefined();
 		expect(result.Detail).toEqual(Fault.Detail);
+	});
+});
+
+describe('onSave', () => {
+	it('marks the editor as saving until the modification answers', async () => {
+		createSoapAPIInterceptor('ModifyAppointment', {});
+		const store = configureStore({ reducer: combineReducers(reducers) });
+
+		const saving = onSave({ isNew: false, editor, dispatch: store.dispatch });
+
+		expect(store.getState().editor.saving[editor.id]).toBe(true);
+		await saving;
+		expect(store.getState().editor.saving).not.toHaveProperty(editor.id);
 	});
 });

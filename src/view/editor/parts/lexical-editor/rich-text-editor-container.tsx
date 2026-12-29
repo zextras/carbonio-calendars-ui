@@ -33,6 +33,11 @@ import { RichToolbarPlugin } from './plugins/rich-toolbar-plugin';
 import { TableActionMenuPlugin } from './plugins/table-action-menu-plugin';
 import { TableCellResizerPlugin } from './plugins/table-cell-resizer-plugin';
 import { TableHoverActionsPlugin } from './plugins/table-hover-actions-plugin';
+import {
+	UNLINKED_AUTO_LINK_HTML_EXPORT,
+	withUnlinkedAutoLinkImport
+} from './plugins/unlinked-auto-link-html';
+import { useFileDropGuard } from './plugins/unsupported-file-drop';
 import { useAppSelector } from '../../../../store/redux/hooks';
 import { selectEditorDisabled } from '../../../../store/selectors/editor';
 
@@ -334,6 +339,7 @@ export const RichTextEditorContainer = ({
 	const { prefs } = useUserSettings();
 	const disabled = useAppSelector(selectEditorDisabled(editorId));
 	const [showBlocks, setShowBlocks] = useState(false);
+	const fileDropGuard = useFileDropGuard();
 
 	const fontFamily =
 		(prefs?.zimbraPrefHtmlEditorDefaultFontFamily as string) || DEFAULT_FONT_FAMILY;
@@ -369,7 +375,10 @@ export const RichTextEditorContainer = ({
 				image: 'cal-lexical-image',
 				list: { nested: { listitem: 'cal-lexical-nested-listitem' } }
 			},
-			html: { import: STYLE_PRESERVING_HTML_IMPORT },
+			html: {
+				import: withUnlinkedAutoLinkImport(STYLE_PRESERVING_HTML_IMPORT),
+				export: UNLINKED_AUTO_LINK_HTML_EXPORT
+			},
 			onError: (error: Error): void => {
 				throw error;
 			}
@@ -379,7 +388,13 @@ export const RichTextEditorContainer = ({
 
 	return (
 		<LexicalComposer initialConfig={initialConfig}>
-			<LexicalWrapper $fontFamily={fontFamily} $fontSize={fontSize} $color={color}>
+			<LexicalWrapper
+				$fontFamily={fontFamily}
+				$fontSize={fontSize}
+				$color={color}
+				onDragOver={fileDropGuard.onDragOver}
+				onDrop={fileDropGuard.onDrop}
+			>
 				{!disabled?.composer && (
 					<div className="cal-lexical-toolbar">
 						<RichToolbarPlugin
@@ -394,7 +409,7 @@ export const RichTextEditorContainer = ({
 					<RichTextPlugin
 						contentEditable={
 							<ContentEditable
-								className="cal-lexical-content-editable"
+								className="cal-lexical-content-editable carbonio-bypass-context-menu"
 								data-testid="editor-composer"
 							/>
 						}

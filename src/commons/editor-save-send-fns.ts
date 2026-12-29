@@ -7,7 +7,7 @@ import { createAppointment } from '../store/actions/new-create-appointment';
 import { modifyAppointment } from '../store/actions/new-modify-appointment';
 import { proposeNewTime } from '../store/actions/propose-new-time';
 import { AppDispatch } from '../store/redux';
-import { updateEditor } from '../store/slices/editor-slice';
+import { setEditorSaving, updateEditor } from '../store/slices/editor-slice';
 import { Editor, NotifyAttendeesOverride } from '../types/editor';
 
 const createAppointmentFn = ({
@@ -66,6 +66,16 @@ const onProposeNewTime = async ({
 		return Promise.resolve(payload);
 	});
 
+// Save and Send stay disabled until the request answers, so a second click cannot create the appointment again
+const whileSaving = <T>(
+	editorId: string,
+	dispatch: AppDispatch,
+	request: () => Promise<T>
+): Promise<T> => {
+	dispatch(setEditorSaving({ id: editorId, saving: true }));
+	return request().finally(() => dispatch(setEditorSaving({ id: editorId, saving: false })));
+};
+
 export const onSave = ({
 	draft = true,
 	isNew = true,
@@ -79,9 +89,11 @@ export const onSave = ({
 	dispatch: AppDispatch;
 	notifyAttendees?: NotifyAttendeesOverride;
 }): Promise<any> =>
-	isNew
-		? createAppointmentFn({ draft, editor, dispatch })
-		: modifyAppointmentFn({ draft, editor, dispatch, notifyAttendees });
+	whileSaving(editor.id, dispatch, () =>
+		isNew
+			? createAppointmentFn({ draft, editor, dispatch })
+			: modifyAppointmentFn({ draft, editor, dispatch, notifyAttendees })
+	);
 
 export const onSend = ({
 	isNew,

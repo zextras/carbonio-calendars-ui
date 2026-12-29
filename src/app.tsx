@@ -207,6 +207,9 @@ const AppRegistrations = (): null => {
 			id: 'new-appointment',
 			type: 'new'
 		});
+	}, [calendars, dispatch, newAction]);
+
+	useEffect(() => {
 		registerActions<DashboardWidgetAction>({
 			id: todayAppointmentsWidget.id,
 			type: DASHBOARD_WIDGET_ACTION_TYPE,
@@ -225,7 +228,7 @@ const AppRegistrations = (): null => {
 			id: CalendarIntegrations.IMPORT_APPOINTMENTS,
 			component: ImportAppointmentsModalComp
 		});
-	}, [calendars, dispatch, newAction]);
+	}, []);
 
 	useEffect(() => {
 		getCalendarGroupsRequest().then((res) => {

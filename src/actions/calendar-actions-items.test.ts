@@ -391,6 +391,166 @@ describe('calendar actions items', () => {
 				})
 			);
 		});
+
+		describe('on a shared calendar', () => {
+			const sharedAccountRoot = Object.values(roots).find(
+				(root) => root.isLink && 'oname' in root && root.oname === 'USER_ROOT'
+			) as Folder;
+
+			const buildMountpoint = (
+				perm: string,
+				overrides: Partial<Folder> = {}
+			): Folder & { isLink: true; owner: string; perm: string } => ({
+				id: '300',
+				name: 'Shared calendar',
+				absFolderPath: '/Shared calendar',
+				l: FOLDERS.USER_ROOT,
+				parent: FOLDERS.USER_ROOT,
+				owner: 'owner@example.com',
+				view: 'appointment' as FolderView,
+				uuid: 'mountpoint-uuid',
+				recursive: false,
+				deletable: true,
+				activesyncdisabled: false,
+				depth: 1,
+				children: [],
+				reminder: false,
+				broken: false,
+				...overrides,
+				isLink: true,
+				perm
+			});
+
+			const setupMountpointStore = (...items: Array<Folder>): void => {
+				useFolderStore.setState(() => ({
+					roots: { ...roots, USER: { ...roots.USER, children: items } },
+					folders: {
+						[roots.USER.id]: roots.USER,
+						[sharedAccountRoot.id]: sharedAccountRoot,
+						...Object.fromEntries(items.map((item) => [item.id, item]))
+					}
+				}));
+			};
+
+			test.each(['r', 'rp', 'rwidx', 'rwidxp'])(
+				'is enabled and labelled "Edit calendar" on a mountpoint in the user root shared with %s rights (no administer right)',
+				(perm) => {
+					const mountpoint = buildMountpoint(perm);
+					setupMountpointStore(mountpoint);
+
+					const editItem = editCalendarItem({
+						createModal: vi.fn(),
+						closeModal: vi.fn(),
+						item: mountpoint
+					});
+
+					expect(editItem).toStrictEqual(
+						expect.objectContaining({
+							label: t('action.edit_calendar', 'Edit calendar'),
+							disabled: false
+						})
+					);
+				}
+			);
+
+			test.each(['rwidxa', 'rwidxap'])(
+				'is enabled and labelled "Edit and share calendar" on a mountpoint shared with %s rights',
+				(perm) => {
+					const mountpoint = buildMountpoint(perm);
+					setupMountpointStore(mountpoint);
+
+					const editItem = editCalendarItem({
+						createModal: vi.fn(),
+						closeModal: vi.fn(),
+						item: mountpoint
+					});
+
+					expect(editItem).toStrictEqual(
+						expect.objectContaining({
+							label: t('action.edit_and_share_calendar', 'Edit and share calendar'),
+							disabled: false
+						})
+					);
+				}
+			);
+
+			test('is enabled on a read-only mountpoint nested in one of the user folders', () => {
+				const ownFolder = {
+					...buildMountpoint('rwidxa'),
+					id: '301',
+					name: 'Own folder',
+					absFolderPath: '/Own folder',
+					owner: undefined,
+					perm: undefined,
+					isLink: false
+				} as unknown as Folder;
+				const mountpoint = buildMountpoint('r', {
+					absFolderPath: '/Own folder/Shared calendar',
+					l: ownFolder.id,
+					parent: ownFolder.id,
+					depth: 2
+				});
+				setupMountpointStore(ownFolder, mountpoint);
+
+				const editItem = editCalendarItem({
+					createModal: vi.fn(),
+					closeModal: vi.fn(),
+					item: mountpoint
+				});
+
+				expect(editItem).toStrictEqual(expect.objectContaining({ disabled: false }));
+			});
+
+			test('is disabled on a read-only mountpoint that belongs to a shared account', () => {
+				const mountpoint = buildMountpoint('r', {
+					id: `${sharedAccountRoot.id.split(':')[0]}:300`,
+					l: sharedAccountRoot.id,
+					parent: sharedAccountRoot.id
+				});
+				setupMountpointStore(mountpoint);
+
+				const editItem = editCalendarItem({
+					createModal: vi.fn(),
+					closeModal: vi.fn(),
+					item: mountpoint
+				});
+
+				expect(editItem).toStrictEqual(expect.objectContaining({ disabled: true }));
+			});
+
+			test('is disabled on a read-only shared account root', () => {
+				setupMountpointStore();
+
+				const editItem = editCalendarItem({
+					createModal: vi.fn(),
+					closeModal: vi.fn(),
+					item: { ...sharedAccountRoot, perm: 'r' }
+				});
+
+				expect(editItem).toStrictEqual(expect.objectContaining({ disabled: true }));
+			});
+
+			test('is disabled on a read-only mountpoint nested inside another shared calendar', () => {
+				const parentMountpoint = buildMountpoint('rwidxa');
+				const nestedMountpoint = buildMountpoint('r', {
+					id: `${randomUUID}:400`,
+					name: 'Nested shared calendar',
+					absFolderPath: '/Shared calendar/Nested shared calendar',
+					l: parentMountpoint.id,
+					parent: parentMountpoint.id,
+					depth: 2
+				});
+				setupMountpointStore(parentMountpoint, nestedMountpoint);
+
+				const editItem = editCalendarItem({
+					createModal: vi.fn(),
+					closeModal: vi.fn(),
+					item: nestedMountpoint
+				});
+
+				expect(editItem).toStrictEqual(expect.objectContaining({ disabled: true }));
+			});
+		});
 	});
 	describe('deleteCalendarItem', () => {
 		test(genericTestItemTitleForIconItem, () => {

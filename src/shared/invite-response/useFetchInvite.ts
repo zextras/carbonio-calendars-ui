@@ -27,11 +27,10 @@ interface UseFetchInviteResult {
 // exceptId matches the specific occurrence this mail message is about; for
 // non-array responses (single occurrence) or mail messages that aren't
 // about a specific exception, fall back to the original, unfiltered value.
-const selectMatchingInvite = (invites: unknown, mailMsg: MailMsg): unknown => {
+const selectMatchingInvite = (invites: unknown, targetExceptDate: string | undefined): unknown => {
 	if (!Array.isArray(invites)) {
 		return invites;
 	}
-	const targetExceptDate = mailMsg?.invite?.[0]?.comp?.[0]?.exceptId?.[0]?.d;
 	if (!targetExceptDate) {
 		return invites;
 	}
@@ -44,14 +43,16 @@ const selectMatchingInvite = (invites: unknown, mailMsg: MailMsg): unknown => {
 export const useFetchInvite = (mailMsg: MailMsg, includeContent = false): UseFetchInviteResult => {
 	const { t } = useTranslation();
 	const [invite, setInvite] = useState<Invite>(mailMsg.invite || null);
-	const [loading, setLoading] = useState<boolean>(false);
+	const messageId = mailMsg?.id;
+	const appointmentId = invite?.apptId ?? mailMsg?.invite?.[0]?.comp?.[0]?.apptId;
+	const exceptionDate = mailMsg?.invite?.[0]?.comp?.[0]?.exceptId?.[0]?.d;
+	const [loading, setLoading] = useState<boolean>(!!appointmentId);
 	const [error, setError] = useState<UseFetchInviteError>(null);
 
 	useEffect(() => {
 		const fetchInvite: () => Promise<void> = async () => {
 			setLoading(true);
 			try {
-				const appointmentId = invite?.apptId ?? mailMsg?.invite?.[0]?.comp?.[0]?.apptId;
 				if (!appointmentId) {
 					setError('MISSING_APPOINTMENT_ID');
 					return;
@@ -63,7 +64,7 @@ export const useFetchInvite = (mailMsg: MailMsg, includeContent = false): UseFet
 				if ('Fault' in response) {
 					setError(t('label.error_try_again', 'Something went wrong, please try again'));
 				} else if (response?.appt?.[0]?.inv) {
-					setInvite(selectMatchingInvite(response.appt[0].inv, mailMsg) as Invite);
+					setInvite(selectMatchingInvite(response.appt[0].inv, exceptionDate) as Invite);
 				}
 			} catch (err) {
 				setError(t('label.error_try_again', 'Something went wrong, please try again'));
@@ -73,7 +74,9 @@ export const useFetchInvite = (mailMsg: MailMsg, includeContent = false): UseFet
 		};
 
 		fetchInvite();
-	}, [includeContent, invite?.apptId, mailMsg, t]);
+		// the message id is a dependency so that another message of the same appointment fetches again,
+		// while a change to the displayed message (flag, read status, tags) does not
+	}, [appointmentId, exceptionDate, includeContent, messageId, t]);
 
 	return { invite, loading, error };
 };
